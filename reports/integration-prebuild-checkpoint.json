@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-19",
+  "mode": "read-only integration dry run; no APK build or packaging",
+  "results": [
+    {
+      "id": "APK_BASE",
+      "status": "PASS",
+      "details": "SHA-256 matches pinned manifest; ZIP CRC passed; 124 entries"
+    },
+    {
+      "id": "RECOVERY_ARCHIVE",
+      "status": "FAIL",
+      "actual_bytes": 189792256,
+      "expected_bytes": 219927860,
+      "details": "Local copy incomplete; not evidence of corruption on Drive"
+    },
+    {
+      "id": "PYTHON_OVERLAY",
+      "status": "PASS_STATIC",
+      "details": "Three changed modules correspond to original archive paths; AST parses; overlay CRC passes; runtime not verified"
+    },
+    {
+      "id": "BRANDING_OVERLAY",
+      "status": "PASS_STATIC",
+      "details": "16 original resource paths, 15 valid PNGs with matching dimensions, resource table size and new app name checked"
+    },
+    {
+      "id": "COLLISION_CHECK",
+      "status": "PASS",
+      "details": "Python changes are nested in assets/kvgh_py_env.zip; branding changes affect separate APK paths"
+    },
+    {
+      "id": "MOD01_UNITY",
+      "status": "BLOCKED",
+      "details": "HUD and dedicated offer UI not yet completely mapped or removed"
+    },
+    {
+      "id": "MOD03_RUNTIME",
+      "status": "PENDING",
+      "details": "Full authorized offline client test not yet performed; actual separate khi_van_pts limit unknown"
+    },
+    {
+      "id": "MOD02_RELEASE",
+      "status": "DEFERRED",
+      "details": "Final authorized data ZIPs and release endpoint not yet prepared"
+    }
+  ],
+  "build_allowed": false,
+  "build_gate": "All mandatory implementation items must be complete and pre-build integration checks pass before packaging; device validation follows on first candidate APK. Preserve verified checkpoints for unchanged input hashes; retest affected dependencies only.",
+  "errors": [
+    "RECOVERY_ARCHIVE: incomplete local copy",
+    "MOD01_UNITY: UI mapping and implementation incomplete"
+  ],
+  "apk_generated": false,
+  "github_actions_triggered": false
+}

@@ -46,16 +46,47 @@ def prepare(raw):
     method = source[start:end]
     if method.count(ANCHOR) != 1 or ".locals 17" not in method:
         raise ValueError("Unexpected registers or insertion anchor")
-    marker = "    .line 322\n    :cond_0\n"
+    marker = "    .line 330\n    :cond_1\n"
     if method.count(marker) != 1 or method.count("ChainDownloader;->fetch(") != 1:
         raise ValueError("Unexpected stock download flow")
-    # Keep the original empty-list fast path; replace only the resource transfer.
-    patched = method[:method.index(marker)] + marker + HOOK + "    return-void\n"
+    # Keep stock empty-list and metered-network consent. Show full ZIP budget.
+    prefix = method[:method.index(marker)]
+    remaining = "    invoke-direct {v1, v2}, Lcom/chipop/kiemvongoffline/LaunchFlow;->remaining(Ljava/util/List;)J\n\n    move-result-wide v3\n"
+    if prefix.count(remaining) != 1:
+        raise ValueError("Unexpected metered consent anchor")
+    prefix = prefix.replace(remaining, "    const-wide v3, 0x64f5f39f\n", 1)
+    prefix = prefix.replace(r"Tho\u00e1t ra gi\u1eefa ch\u1eebng kh\u00f4ng m\u1ea5t ph\u1ea7n \u0111\u00e3 t\u1ea3i.", r"ZIP ch\u01b0a t\u1ea3i xong s\u1ebd c\u1ea7n t\u1ea3i l\u1ea1i.")
+    patched = prefix + marker + HOOK + "    return-void\n"
     result = source[:start] + patched + source[end:]
     if result.count(HOOK) != 1 or "ChainDownloader;->fetch(" in patched:
         raise ValueError("Legacy transfer remains")
     if result[:start] != source[:start] or result[start+len(patched):] != source[end:]:
         raise ValueError("Unexpected unrelated change")
+    commit_method = ".method private commit(Lcom/chipop/kiemvongoffline/ChainManifest;[BLcom/chipop/kiemvongoffline/ChainStore$Code;)V\n"
+    if result.count(commit_method) != 1:
+        raise ValueError("Unexpected commit method")
+    cstart = result.index(commit_method)
+    cend = result.index(".end method", cstart)
+    commit = result[cstart:cend]
+    cleanup_anchor = "    invoke-virtual {p2, p1}, Lcom/chipop/kiemvongoffline/ChainStore;->cleanStage(Ljava/util/List;)V\n"
+    cleanup = """ 
+    # Delete only the downloaded ZIPs after the stock commit and stage cleanup.
+    iget-object v0, p0, Lcom/chipop/kiemvongoffline/LaunchFlow;->store:Lcom/chipop/kiemvongoffline/ChainStore;
+
+    iget-object p1, v0, Lcom/chipop/kiemvongoffline/ChainStore;->stateDir:Ljava/io/File;
+
+    new-instance p2, Ljava/io/File;
+
+    const-string p3, "release-import"
+
+    invoke-direct {p2, p1, p3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-static {p2}, Lcom/chipop/kiemvongoffline/ReleaseLauncherHook;->cleanupAfterCommit(Ljava/io/File;)V
+"""
+    if commit.count(cleanup_anchor) != 1:
+        raise ValueError("Unexpected post-commit cleanup anchor")
+    patched_commit = commit.replace(cleanup_anchor, cleanup_anchor + cleanup, 1)
+    result = result[:cstart] + patched_commit + result[cend:]
     return result.encode("utf-8")
 
 def main():
@@ -66,7 +97,7 @@ def main():
     data = prepare(a.original.read_bytes())
     with a.output.open("xb") as f:
         f.write(data)
-    print("Prepared release-only transfer method; stock caller and commit preserved. Not assembled or signed.")
+    print("Prepared release-only transfer and post-commit ZIP cleanup; stock consent and installer preserved. Not assembled or signed.")
 
 if __name__ == "__main__":
     main()

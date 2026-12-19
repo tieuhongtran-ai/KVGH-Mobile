@@ -1,0 +1,15 @@
+{
+  "run_id": 50473865233,
+  "job_id": 155740783957,
+  "status": "FAIL_MISSING_AUDIO",
+  "release_zip_verified": true,
+  "original_patch_pass": 71,
+  "extra_bdd_count": 7,
+  "mod_script_verified": true,
+  "settings_present": true,
+  "audio_found": 0,
+  "audio_expected": 452,
+  "missing_audio_bytes": 37153695,
+  "plan": "Recover exact missing audio from official resource packs using validated byte ranges, preserve original DATA ZIP and prior PASS checkpoints. Separate supplement only.",
+  "build_allowed": false
+}

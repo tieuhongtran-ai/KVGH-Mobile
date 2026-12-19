@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "release": "data-v1.0",
+  "repository": "tieuhongtran-ai/KVGH-Mobile",
+  "visibility": "private",
+  "asset_id": 905353238,
+  "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip",
+  "bytes": 1656624492,
+  "sha256": "e03b9c34cf95dd2f6d309c26e6485b6d8e21c7954ea213a87323c59f2ec208b7",
+  "authentication": "user-authorized import; no embedded token",
+  "archive_root": "com.chipop.kiemvongoffline/",
+  "expected_mod_script": {
+    "path": "files/patch/script.bdd",
+    "bytes": 1358654,
+    "sha256": "bc363fd7740330ab214a78c7c780371ab34e235963e76c3cfc8c7131542424b6"
+  },
+  "status": "source_adapter_only; runtime integration blocked pending archive contents and access validation"
+}

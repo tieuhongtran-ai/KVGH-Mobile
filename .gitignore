@@ -1,0 +1,10 @@
+/inputs/
+/work/
+/output/
+*.apk
+*.tar.gz
+*.zip
+__pycache__/
+.env
+*.jks
+*.keystore

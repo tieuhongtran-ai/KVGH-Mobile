@@ -1,0 +1,34 @@
+name: Full original DATA staging regression
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/full-data-staging.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify original manifest checkpoint
+        run: |
+          echo '4db8da7b051d516ed606752968c26737cda3e5b2a52769e17a1000b7ae0874d6  config/full-staging-manifest.tsv' | sha256sum -c -
+      - name: Fetch pinned release and existing verified audio artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/full-stage/inputs" "$RUNNER_TEMP/full-stage/classes"
+          gh release download data-v1.0 --repo "$GITHUB_REPOSITORY" --pattern 'com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip' --dir "$RUNNER_TEMP/full-stage/inputs"
+          gh run download 50474317398 --repo "$GITHUB_REPOSITORY" --name KVGH-audio-supplement --dir "$RUNNER_TEMP/full-stage/inputs"
+      - name: Compile and execute complete original resource staging
+        run: |
+          javac --release 8 -d "$RUNNER_TEMP/full-stage/classes" mods/mod02/ReleaseZipSource.java mods/mod02/ChainReleaseImport.java tests/mod02/FullChainStageTest.java
+          java -cp "$RUNNER_TEMP/full-stage/classes" com.chipop.kiemvongoffline.FullChainStageTest "$RUNNER_TEMP/full-stage/inputs/com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip" "$RUNNER_TEMP/full-stage/inputs/KVGH-audio-supplement.zip" config/full-staging-manifest.tsv "$RUNNER_TEMP/full-stage/test-root"
+      - name: Clean test-only files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/full-stage"

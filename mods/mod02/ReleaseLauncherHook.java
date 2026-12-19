@@ -29,9 +29,7 @@ final class ReleaseLauncherHook {
         if (privateImportDir.getUsableSpace() < needed)
             throw new IOException("Not enough free space to download DATA");
         if (!base.exists()) ReleaseZipSource.download(base);
-        else ReleaseZipSource.verifyArchive(base);
         if (!audio.exists()) ReleaseZipSource.downloadSupplement(audio);
-        else ReleaseZipSource.verifySupplement(audio);
         return stageIfImported(privateImportDir, stageExt, stageInt, entries);
     }
 

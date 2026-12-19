@@ -1,0 +1,123 @@
+name: Assemble minimal launcher DEX
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/assemble-launcher-dex.yml'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare complete original 280-class Smali set
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/kvgh-dex"
+          mkdir -p "$work"/{original,merged,stubs,new-classes,adapter,adapter-smali,out,roundtrip-stock,roundtrip-mod}
+          base64 -d tests/mod02/fixtures/original-dex-smali.zip.b64 > "$work/original.zip"
+          echo "84ff09d30136cb56fa004ea737e0e2c1da4bdb9bd0d3475860ecbbb1bb7317a3  $work/original.zip" | sha256sum -c -
+          unzip -q "$work/original.zip" -d "$work/original"
+          test "$(find "$work/original" -name '*.smali' | wc -l)" -eq 280
+          cp -a "$work/original/." "$work/merged/"
+          p=com/chipop/kiemvongoffline/LaunchFlow.smali
+          python tools/prepare_launcher_smali.py "$work/original/$p" "$work/LaunchFlow.patched.smali"
+          cp "$work/LaunchFlow.patched.smali" "$work/merged/$p"
+          echo "WORK=$work" >> "$GITHUB_ENV"
+      - name: Compile import module against stock-shaped schema without bundling fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          bt="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          platform="$(find "$sdk/platforms" -mindepth 2 -maxdepth 2 -name android.jar | sort -V | tail -1)"
+          javac --release 8 -d "$WORK/stubs" tests/mod02/fixtures/ChainManifest.java
+          jar cf "$WORK/stubs.jar" -C "$WORK/stubs" .
+          javac --release 8 -cp "$WORK/stubs" -d "$WORK/new-classes" mods/mod02/ReleaseZipSource.java mods/mod02/ChainReleaseImport.java mods/mod02/ReleaseLauncherHook.java
+          jar cf "$WORK/adapter.jar" -C "$WORK/new-classes" .
+          "$bt/d8" --min-api 24 --lib "$platform" --classpath "$WORK/stubs.jar" --output "$WORK/adapter" "$WORK/adapter.jar"
+          test -s "$WORK/adapter/classes.dex"
+      - name: Resolve pinned assembler and assemble original and modified DEX
+        shell: bash
+        run: |
+          set -euo pipefail
+          mvn -B -q -f tools/dex-assembly-pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.6.1:copy-dependencies "-DoutputDirectory=$WORK/deps"
+          cp="$WORK/deps/*"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/adapter-smali" "$WORK/adapter/classes.dex"
+          python - <<'PY'
+          from pathlib import Path
+          import os, shutil
+          w = Path(os.environ["WORK"])
+          a = w/"adapter-smali"
+          merged = w/"merged"
+          files = list(a.rglob("*.smali"))
+          assert files, "No added classes"
+          for src in files:
+              rel = src.relative_to(a)
+              assert str(rel).startswith("com/chipop/kiemvongoffline/"), rel
+              assert rel.name.startswith(("ReleaseZipSource", "ChainReleaseImport", "ReleaseLauncherHook")), rel
+              dst = merged/rel
+              assert not dst.exists(), rel
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(src,dst)
+          print("Added classes:", len(files))
+          PY
+          java -cp "$cp" org.jf.smali.Main assemble --api 24 -o "$WORK/original-reassembled.dex" "$WORK/original"
+          java -cp "$cp" org.jf.smali.Main assemble --api 24 -o "$WORK/out/classes.dex" "$WORK/merged"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/roundtrip-stock" "$WORK/original-reassembled.dex"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/roundtrip-mod" "$WORK/out/classes.dex"
+      - name: Verify assembled bytecode preserves every unrelated original class and method
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import os, hashlib, json, struct, re
+          w=Path(os.environ["WORK"])
+          stock=w/"roundtrip-stock"
+          mod=w/"roundtrip-mod"
+          old={p.relative_to(stock):p for p in stock.rglob("*.smali")}
+          new={p.relative_to(mod):p for p in mod.rglob("*.smali")}
+          target=Path("com/chipop/kiemvongoffline/LaunchFlow.smali")
+          assert len(old)==280 and set(old)<=set(new), "Original classes missing"
+          for rel in old:
+              if rel != target:
+                  assert old[rel].read_bytes()==new[rel].read_bytes(), "Unrelated class changed: "+str(rel)
+          def split_methods(text):
+              pattern=r"(?ms)^\.method [^\n]+\n.*?^\.end method\n?"
+              methods={m.group(0).splitlines()[0]:m.group(0) for m in re.finditer(pattern,text)}
+              return re.sub(pattern,"",text),methods
+          before=old[target].read_text()
+          after=new[target].read_text()
+          head_a,methods_a=split_methods(before)
+          head_b,methods_b=split_methods(after)
+          assert head_a==head_b and methods_a.keys()==methods_b.keys()
+          changed=[k for k in methods_a if methods_a[k]!=methods_b[k]]
+          assert len(changed)==1 and " download(" in changed[0], changed
+          assert "ReleaseLauncherHook;->stageIfImported(" in methods_b[changed[0]]
+          for token in ("ChainDownloader;->fetch(", "LaunchFlow;->remaining(", "List;->isEmpty()"):
+              assert token in methods_a[changed[0]] and token in methods_b[changed[0]], token
+          added=sorted(str(p) for p in set(new)-set(old))
+          assert added and all(Path(p).name.startswith(("ReleaseZipSource","ChainReleaseImport","ReleaseLauncherHook")) for p in added), added
+          dex=(w/"out/classes.dex").read_bytes()
+          assert dex[:4]==b"dex\n" and struct.unpack_from("<I",dex,96)[0]==len(new)
+          result={"status":"DEX_ASSEMBLY_PASS","original_classes":len(old),"unchanged_original_classes":279,"changed_original_classes":1,"changed_method":changed[0],"added_classes":added,"dex_bytes":len(dex),"dex_sha256":hashlib.sha256(dex).hexdigest(),"scope":"assembled full DEX, not APK; comparison to reassembled stock recovery, no device verification or protected resource changes"}
+          (w/"out/dex-assembly.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result,indent=2))
+          print("PASS full DEX assembly; all unrelated original classes and methods preserved")
+          PY
+      - name: Retain only the assembled DEX and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: KVGH-launcher-dex
+          path: ${{ runner.temp }}/kvgh-dex/out/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Clean temporary assembly inputs
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/kvgh-dex"

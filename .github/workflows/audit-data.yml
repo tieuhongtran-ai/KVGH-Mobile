@@ -1,0 +1,25 @@
+name: Audit pinned DATA release (no build)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/audit-data.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download authorized release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/data-audit"
+          gh release download data-v1.0 --repo "$GITHUB_REPOSITORY" --pattern 'com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip' --dir "$RUNNER_TEMP/data-audit"
+      - name: Verify archive and required resources
+        run: python3 tools/audit_release_zip.py "$RUNNER_TEMP/data-audit/com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip"
+      - name: Remove temporary ZIP
+        if: always()
+        run: rm -f "$RUNNER_TEMP/data-audit/com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip"

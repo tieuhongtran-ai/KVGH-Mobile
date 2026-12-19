@@ -134,6 +134,48 @@ final class ReleaseZipSource {
             success = true;
         } finally { if (!success) delete(output); }
     }
+    static final long SUPPLEMENT_SIZE = 37215795L;
+    static final String SUPPLEMENT_SHA = "73e7e37d016297fffb7908ca0b1cf79cc1643c4b1fbb6702ac2353a4e897b4cc";
+
+    static void verifySupplement(File zip) throws IOException {
+        try (InputStream in = new FileInputStream(zip)) {
+            checkedCopy(in, null, new Spec(SUPPLEMENT_SIZE, SUPPLEMENT_SHA));
+        }
+    }
+
+    /** Stage pinned base and supplemental resources without touching live game data.
+     * Both files must be obtained through authorized access.
+     */
+    static void stageWithSupplement(File base, File supplement, File output,
+                                    Map<String, Spec> required) throws IOException {
+        verifyArchive(base);
+        verifySupplement(supplement);
+        stageSplitVerified(base, supplement, output, required);
+    }
+
+    static void stageSplitVerified(File base, File supplement, File output,
+                                   Map<String, Spec> required) throws IOException {
+        Map<String, Spec> patch = new HashMap<>(), audio = new HashMap<>();
+        for (Map.Entry<String, Spec> e : required.entrySet()) {
+            if (e.getKey().startsWith("patch/")) patch.put(e.getKey(), e.getValue());
+            else if (e.getKey().startsWith("audio/")) audio.put(e.getKey(), e.getValue());
+            else throw new IOException("Unexpected resource path");
+        }
+        if (patch.isEmpty() || audio.isEmpty() || output.exists() || !output.mkdir())
+            throw new IOException("New staging directory and both resource sets required");
+        boolean success = false;
+        try {
+            File b = new File(output, ".base"), a = new File(output, ".supplement");
+            stageVerified(base, b, patch);
+            stageVerified(supplement, a, audio);
+            if (!new File(b, "patch").renameTo(new File(output, "patch")) ||
+                !new File(a, "audio").renameTo(new File(output, "audio")))
+                throw new IOException("Cannot merge staged resources");
+            if (!b.delete() || !a.delete()) throw new IOException("Cannot clean staging containers");
+            success = true;
+        } finally { if (!success) delete(output); }
+    }
+
     private static Set<String> missing(Set<String> need, Set<String> have) {
         Set<String> result = new TreeSet<>(need); result.removeAll(have); return result;
     }

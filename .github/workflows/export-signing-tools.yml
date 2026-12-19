@@ -1,0 +1,31 @@
+name: Export Android signing tools for local test package
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/export-signing-tools.yml'
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Collect official SDK build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          bt="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          mkdir -p "$RUNNER_TEMP/signing"
+          cp "$bt/lib/apksigner.jar" "$RUNNER_TEMP/signing/"
+          cp "$bt/zipalign" "$RUNNER_TEMP/signing/"
+          java -jar "$RUNNER_TEMP/signing/apksigner.jar" version
+          ldd "$RUNNER_TEMP/signing/zipalign"
+          (cd "$RUNNER_TEMP/signing" && sha256sum apksigner.jar zipalign > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-signing-tools
+          path: ${{ runner.temp }}/signing/
+          retention-days: 1
+          if-no-files-found: error

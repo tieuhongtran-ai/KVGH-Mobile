@@ -44,8 +44,35 @@ def starter_balances(s):
                 '                         (1500000000, 1500000000, 1500000000, json.dumps({"khi_van_pts": 1500000000}), cid))\n'
                 '        try:\n            if valid_specs:')
 
-TRANSFORMS = {"Server/npc_and_gm.py": offer_payload, "Server/game_server.py": game_notices,
-              "Server/database.py": starter_balances}
+def cap_boss_points(s):
+    return once(offer_payload(s), 'new_pts = max(0, cur_pts + add_pts)', 'new_pts = min(2_000_000_000, max(0, cur_pts + add_pts))')
+
+def cap_escort_points(s):
+    return once(s, 'extra["khi_van_pts"] = max(0, int(extra.get("khi_van_pts", 0) or 0)) + kv',
+                'extra["khi_van_pts"] = min(2_000_000_000, max(0, int(extra.get("khi_van_pts", 0) or 0)) + kv)')
+
+def cap_mail_points(s):
+    return once(s, 'extra["khi_van_pts"] = max(0, int(extra.get("khi_van_pts", 0) or 0)) + pts["khi_van"]',
+                'extra["khi_van_pts"] = min(2_000_000_000, max(0, int(extra.get("khi_van_pts", 0) or 0)) + pts["khi_van"])')
+
+def shop_response(s):
+    s = game_notices(s)
+    old = '''            except InventoryError as e:
+                self.send_hud(f"[c=ff4444]{e}[c]")
+            if req_id is not None:
+                resp_pkt = {"rst": 0, "ret": 0}'''
+    new = '''            except InventoryError as e:
+                self.send_hud(f"[c=ff4444]{e}[c]")
+                if req_id is not None:
+                    self.send_stc(2215, {"rst": -1, "ret": -1}, FMT_LUA, req_id=req_id)
+                return
+            if req_id is not None:
+                resp_pkt = {"rst": 0, "ret": 0}'''
+    return once(s, old, new)
+
+TRANSFORMS = {"Server/npc_and_gm.py": cap_boss_points, "Server/game_server.py": shop_response,
+              "Server/database.py": starter_balances, "Server/van_tieu.py": cap_escort_points,
+              "Server/mail_panel.py": cap_mail_points}
 
 def make_overlay(apk, output):
     apk, output = Path(apk), Path(output)

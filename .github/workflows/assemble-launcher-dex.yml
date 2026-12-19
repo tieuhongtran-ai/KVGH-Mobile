@@ -7,6 +7,34 @@ on:
 permissions:
   contents: read
 jobs:
+  release-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Reuse existing verified supplement and ensure release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          asset="KVGH-audio-supplement.zip"
+          expected="73e7e37d016297fffb7908ca0b1cf79cc1643c4b1fbb6702ac2353a4e897b4cc"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-v1.0" > "$dir/release.json"
+          count="$(jq --arg name "$asset" '[.assets[] | select(.name==$name)] | length' "$dir/release.json")"
+          if [ "$count" -eq 0 ]; then
+            gh run download 50474317398 --repo "$GITHUB_REPOSITORY" --name KVGH-audio-supplement --dir "$dir"
+            test "$(stat -c%s "$dir/$asset")" -eq 37215795
+            echo "$expected  $dir/$asset" | sha256sum -c -
+            gh release upload data-v1.0 "$dir/$asset" --repo "$GITHUB_REPOSITORY"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-v1.0" > "$dir/final.json"
+          jq -e --arg name "$asset" --arg sha "sha256:$expected" '.assets | any(.name==$name and .size==37215795 and .digest==$sha)' "$dir/final.json"
+          echo "PASS verified audio supplement available in data-v1.0"
   assemble:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -100,17 +128,24 @@ jobs:
           head_b,methods_b=split_methods(after)
           assert head_a==head_b and methods_a.keys()==methods_b.keys()
           changed=[k for k in methods_a if methods_a[k]!=methods_b[k]]
-          assert len(changed)==1 and " download(" in changed[0], changed
-          assert "ReleaseLauncherHook;->stageIfImported(" in methods_b[changed[0]]
-          assert "ChainDownloader;->fetch(" in methods_a[changed[0]]
-          assert "ChainDownloader;->fetch(" not in methods_b[changed[0]], "Legacy transfer remains"
-          assert "List;->isEmpty()" in methods_b[changed[0]]
-          print("PASS release-only transfer; stock caller and commit unchanged")
+          assert len(changed)==2, changed
+          download=next(k for k in changed if " download(" in k)
+          commit=next(k for k in changed if " commit(" in k)
+          assert "ReleaseLauncherHook;->stageAutomatically(" in methods_b[download]
+          assert "ChainDownloader;->fetch(" in methods_a[download]
+          assert "ChainDownloader;->fetch(" not in methods_b[download], "Legacy transfer remains"
+          assert "List;->isEmpty()" in methods_b[download]
+          assert "LaunchFlow$Env;->metered()Z" in methods_b[download]
+          assert "LaunchFlow;->await(" in methods_b[download]
+          assert "ChainStore;->commit(" in methods_b[commit]
+          assert "ChainStore;->cleanStage(" in methods_b[commit]
+          assert methods_b[commit].index("ChainStore;->commit(")<methods_b[commit].index("ReleaseLauncherHook;->cleanupAfterCommit(")
+          print("PASS automatic release-only transfer, stock metered consent, post-commit cleanup")
           added=sorted(str(p) for p in set(new)-set(old))
           assert added and all(Path(p).name.startswith(("ReleaseZipSource","ChainReleaseImport","ReleaseLauncherHook")) for p in added), added
           dex=(w/"out/classes.dex").read_bytes()
           assert dex[:4]==b"dex\n" and struct.unpack_from("<I",dex,96)[0]==len(new)
-          result={"status":"DEX_ASSEMBLY_PASS","original_classes":len(old),"unchanged_original_classes":279,"changed_original_classes":1,"changed_method":changed[0],"added_classes":added,"dex_bytes":len(dex),"dex_sha256":hashlib.sha256(dex).hexdigest(),"scope":"assembled full DEX, not APK; comparison to reassembled stock recovery, no device verification or protected resource changes"}
+          result={"status":"DEX_ASSEMBLY_PASS","original_classes":len(old),"unchanged_original_classes":279,"changed_original_classes":1,"changed_methods":changed,"added_classes":added,"dex_bytes":len(dex),"dex_sha256":hashlib.sha256(dex).hexdigest(),"scope":"assembled full DEX, not APK; comparison to reassembled stock recovery, no device verification or protected resource changes"}
           (w/"out/dex-assembly.json").write_text(json.dumps(result,indent=2)+"\n")
           print(json.dumps(result,indent=2))
           print("PASS full DEX assembly; all unrelated original classes and methods preserved")
@@ -125,3 +160,22 @@ jobs:
       - name: Clean temporary assembly inputs
         if: always()
         run: rm -rf "$RUNNER_TEMP/kvgh-dex"
+  automatic-transport:
+    needs: release-assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test new automatic download from public URLs with empty cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          mkdir "$dir/classes"
+          javac --release 8 -d "$dir/classes" tests/mod02/fixtures/ChainManifest.java mods/mod02/ReleaseZipSource.java mods/mod02/ChainReleaseImport.java mods/mod02/ReleaseLauncherHook.java tests/mod02/AutomaticReleaseTest.java
+          java -cp "$dir/classes" com.chipop.kiemvongoffline.AutomaticReleaseTest config/full-staging-manifest.tsv "$dir/test-root"

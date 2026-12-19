@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-19",
+  "status": "DATA_SCRIPT_REPLACED_VERIFIED",
+  "path": "files/patch/script.bdd",
+  "original": {
+    "id": "11zdtHAl4TnWZw9gYr_u5g4CpPrgb67lL",
+    "bytes": 1357735,
+    "sha256": "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e",
+    "preserved_outside_data": true
+  },
+  "replacement": {
+    "id": "18B75QW5YBtx9X8YTAJ40Ss1DoDVwRia2",
+    "bytes": 1358654,
+    "sha256": "bc363fd7740330ab214a78c7c780371ab34e235963e76c3cfc8c7131542424b6",
+    "verified_drive_metadata": true
+  },
+  "backup_id": "1dAQqH_jVXDcGYSoGnq4zJ7Iwzq_57Jkr",
+  "method": "Rebuilt serialized UnityFS bundle in local Python; all 244 original object IDs and types preserved, 242 object payloads identical, 2 Lua payload hashes matched pinned modified source digests, decompressed bytes round-trip; uploaded staging and swapped Drive folder entries because direct binary overwrite unavailable",
+  "limitations": [
+    "Runtime loading, original game's resource manifest and update behavior not tested",
+    "MOD03 and MOD04 belong inside APK, not DATA; not integrated",
+    "No APK build, no final DATA ZIP, no Actions"
+  ]
+}

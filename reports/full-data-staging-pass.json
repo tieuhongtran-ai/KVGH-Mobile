@@ -1,0 +1,22 @@
+{
+  "status": "FULL_CHAIN_STAGING_PASS",
+  "workflow_run": 50479642300,
+  "job_id": 155758694818,
+  "conclusion": "success",
+  "verified_log": "PASS 523/523 original resources staged with verified hashes, 71 BDD + 452 audio; 1879672988 bytes",
+  "resources": {
+    "patch": 71,
+    "audio": 452,
+    "total": 523,
+    "bytes": 1879672988
+  },
+  "scope": "Host-side staging of actual release and existing verified supplement; original ChainStore.commit and Android launcher not executed",
+  "preserve_checkpoint": true,
+  "remaining": [
+    "Authorized buildable launcher integration and private release import",
+    "Supported export of modified protected runtime script and authorized APK signing",
+    "Device test"
+  ],
+  "apk_built": false,
+  "build_allowed": false
+}

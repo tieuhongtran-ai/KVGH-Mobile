@@ -10,7 +10,7 @@ ANCHOR = """    private void download(ChainManifest chainManifest, List<ChainMan
             return;
         }
 """
-INSERT = """        ReleaseLauncherHook.stageIfImported(new File(this.store.stateDir, "release-import"),
+INSERT = """        ReleaseLauncherHook.stageAutomatically(new File(this.store.stateDir, "release-import"),
                 this.store.stageExt, this.store.stageInt, list);
 """
 
@@ -27,7 +27,7 @@ def main():
     body = (src/"LaunchFlow.java").read_text(encoding="utf-8")
     if body.count(ANCHOR)!=1 or body.count("downloader(meter).fetch(chainManifest, list);")!=1:
         raise SystemExit("BLOCKED: unexpected launcher version")
-    if "ReleaseLauncherHook.stageIfImported" in body:
+    if "ReleaseLauncherHook.stageAutomatically" in body:
         raise SystemExit("Hook already present")
     if args.output_dir.exists():
         raise SystemExit("Output exists")

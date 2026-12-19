@@ -1,0 +1,19 @@
+{
+  "status": "DEX_ASSEMBLY_PASS",
+  "run": 50482590321,
+  "job": 155767679625,
+  "original_classes": 280,
+  "unchanged_original_classes": 279,
+  "changed_original_method": "LaunchFlow.download",
+  "added_classes": 5,
+  "dex_bytes": 338580,
+  "dex_sha256": "56f498862e741596836c424b45e4a9520ef9aea90b6bafeb2c68a38e0854f4ba",
+  "scope": "Comparison against reassembled recovered stock DEX; Android startup not verified",
+  "remaining": [
+    "Authorized Android ZIP import integration",
+    "Supported protected-resource export",
+    "APK packaging and signing compatibility",
+    "Device test"
+  ],
+  "apk_built": false
+}

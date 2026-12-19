@@ -1,0 +1,26 @@
+name: Recover missing audio only
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/recover-audio.yml'
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recover and verify 452 missing original sounds
+        run: python3 tools/recover_audio.py "$RUNNER_TEMP/KVGH-audio-supplement.zip"
+      - name: Save verified supplement only
+        uses: actions/upload-artifact@v4
+        with:
+          name: KVGH-audio-supplement
+          path: ${{ runner.temp }}/KVGH-audio-supplement.zip
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

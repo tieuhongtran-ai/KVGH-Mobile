@@ -1,0 +1,49 @@
+{
+  "source_apk_sha256": "7b52de8675c871bf80112f3d3e5dd2e3ef2e5fa0caa9a33917265f420655698e",
+  "source": "Original embedded Python ZIP, CRC PASS",
+  "mod01": {
+    "status": "SOURCE_PATCH_TESTED_CLIENT_UNVERIFIED",
+    "fields": [
+      "timed_offers",
+      "has_any_offer",
+      "countdown_rem_sec",
+      "open_offer_panel"
+    ],
+    "notices": "Two sales notices suppressed in offline profile; existing license, GM, level caps and explicit unlock panel unchanged",
+    "isolated_test": "Offline and non-offline payload expressions passed; lock, GM and explicit panel values unchanged",
+    "remaining": "Client HUD icon and any local UI entry points require device testing; no full removal claim"
+  },
+  "mod03": {
+    "status": "AUTHORIZED_DEV_NEW_CHARACTER_SOURCE_PATCH_TESTED",
+    "amount": 2000000000,
+    "fields": [
+      "money",
+      "gold",
+      "gold_bind",
+      "khi_van_pts"
+    ],
+    "guard": "PROFILE == \"offline\" and not ONLINE_PUBLIC and is_dev_build()",
+    "existing_saves": "unchanged",
+    "tests": [
+      "SQLite in-memory 4 mode combinations passed",
+      "Original protocol encode/decode round-trip 2000000000 exact"
+    ],
+    "remaining": "Client runtime and downstream save compatibility not tested; separate cap for khi_van_pts not established"
+  },
+  "overlay": {
+    "name": "MOD-01-03-source-overlay.zip",
+    "bytes": 370871,
+    "sha256": "144ff3bd846861b17cdb97768aa3083730fb885ea265ec5b36a3e79efb6f6ecb",
+    "files": [
+      "Server/npc_and_gm.py",
+      "Server/game_server.py",
+      "Server/database.py"
+    ],
+    "checks": [
+      "AST parse and compile 3/3",
+      "ZIP CRC PASS"
+    ]
+  },
+  "apk_built": false,
+  "original_data_modified": false
+}

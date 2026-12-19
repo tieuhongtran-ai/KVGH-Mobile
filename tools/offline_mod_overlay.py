@@ -41,7 +41,7 @@ def starter_balances(s):
                 '        cid = cur.lastrowid\n'
                 '        if PROFILE == "offline" and not ONLINE_PUBLIC and is_dev_build():\n'
                 '            conn.execute("UPDATE characters SET money=?, gold=?, gold_bind=?, extra_json=? WHERE char_id=?",\n'
-                '                         (2000000000, 2000000000, 2000000000, json.dumps({"khi_van_pts": 2000000000}), cid))\n'
+                '                         (1500000000, 1500000000, 1500000000, json.dumps({"khi_van_pts": 1500000000}), cid))\n'
                 '        try:\n            if valid_specs:')
 
 TRANSFORMS = {"Server/npc_and_gm.py": offer_payload, "Server/game_server.py": game_notices,

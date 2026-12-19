@@ -1,0 +1,40 @@
+{
+  "status": "SIGNED_DIAGNOSTIC_APK_NOT_FULL_RELEASE",
+  "apk": {
+    "filename": "Hiep-Khach-Giang-Ho-APK-CHAN-DOAN.apk",
+    "bytes": 133731733,
+    "sha256": "f0e5c0632b0a3a6bd8d9d4ba73b865c85beb01c37852c5bae7771159b9941bcb",
+    "base_sha256": "7b52de8675c871bf80112f3d3e5dd2e3ef2e5fa0caa9a33917265f420655698e",
+    "replaced_entries": 18,
+    "unchanged_entries": 103,
+    "old_signature_entries_removed": 3,
+    "crc": "PASS",
+    "alignment": {
+      "stored_entries": 104,
+      "native_16k_entries": 70,
+      "check": "PASS after signing"
+    },
+    "signing": {
+      "official_apksigner": "verify exit 0",
+      "v2": true,
+      "v3": true,
+      "certificate_sha256": "1b680033c703a7ba3154aa150c3a6d1c49edd670034f999061172042889e5cea",
+      "identity": "ephemeral diagnostic key; not original signing identity; not retained for future upgrades"
+    }
+  },
+  "mods": {
+    "mod01": "protected script unchanged; poem not integrated",
+    "mod02": "assembled DEX present, original flow retained, authorized ZIP picker not wired",
+    "mod03": "modified Python payload present; runtime effects not verified, dev offline only",
+    "mod04": "branding overlay present"
+  },
+  "limitations": [
+    "No Android device startup test",
+    "NativeGuard may reject the modified or differently signed package; no security checks changed",
+    "Same application ID; cannot install over original with different signature; use separate test device without original app, do not delete existing game or saves"
+  ],
+  "data_checkpoint": "523/523 preserved",
+  "toolchain_run": 50483630107,
+  "apk_built": true,
+  "full_release_ready": false
+}

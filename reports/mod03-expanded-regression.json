@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-19",
+  "scope": "Executed local AST-extracted functions from pinned input APK and MOD-01-03 source overlay against original SQLite schema in temporary database. Inventory grant, item consumption, realm policy, character auxiliary services and network transport mocked; no Android runtime.",
+  "results": [
+    {
+      "id": "create_offline_publicfalse_devfalse",
+      "status": "PASS"
+    },
+    {
+      "id": "create_offline_publicfalse_devtrue",
+      "status": "PASS"
+    },
+    {
+      "id": "create_offline_publictrue_devfalse",
+      "status": "PASS"
+    },
+    {
+      "id": "create_offline_publictrue_devtrue",
+      "status": "PASS"
+    },
+    {
+      "id": "create_online_publicfalse_devfalse",
+      "status": "PASS"
+    },
+    {
+      "id": "create_online_publicfalse_devtrue",
+      "status": "PASS"
+    },
+    {
+      "id": "create_online_publictrue_devfalse",
+      "status": "PASS"
+    },
+    {
+      "id": "create_online_publictrue_devtrue",
+      "status": "PASS"
+    },
+    {
+      "id": "protocol_1009_values_and_map",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_money_purchase_and_reject",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_gold_purchase_and_reject",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_gold_bind_purchase_and_reject",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_khi_van_pts_purchase_and_reject",
+      "status": "PASS"
+    },
+    {
+      "id": "cap_money",
+      "status": "PASS"
+    },
+    {
+      "id": "cap_gold",
+      "status": "PASS"
+    },
+    {
+      "id": "cap_gold_bind",
+      "status": "PASS"
+    },
+    {
+      "id": "khi_van_boss_reward_cap",
+      "status": "FAIL",
+      "observed": 2000000001,
+      "expected_max": 2000000000,
+      "file": "Server/npc_and_gm.py",
+      "function": "add_char_khi_van_points"
+    },
+    {
+      "id": "khi_van_escort_reward_cap",
+      "status": "FAIL",
+      "observed": 2000000010,
+      "expected_max": 2000000000,
+      "file": "Server/van_tieu.py",
+      "function": "_pay"
+    },
+    {
+      "id": "khi_van_mail_reward_cap",
+      "status": "FAIL",
+      "observed": 2000000010,
+      "expected_max": 2000000000,
+      "file": "Server/mail_panel.py",
+      "function": "claim_mail"
+    },
+    {
+      "id": "shop_full_bag_response",
+      "status": "FAIL",
+      "observed": "InventoryError caught, balance unchanged, response rst=0",
+      "file": "Server/game_server.py",
+      "function": "handle_shop"
+    },
+    {
+      "id": "original_cp_int_boundaries",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_sell_currency_cap",
+      "status": "PASS"
+    },
+    {
+      "id": "overlay_crc_and_compile",
+      "status": "PASS"
+    }
+  ],
+  "passed": 19,
+  "failed": 4,
+  "build_allowed": false,
+  "apk_built": false,
+  "actions_triggered": false,
+  "source_modified": false,
+  "not_run": [
+    "Android installation, actual Unity HUD and UI rendering, real client-server transaction, unmocked inventory, complete game runtime"
+  ],
+  "rerun_policy": "Preserve unchanged passing checkpoints; rerun failing cases and affected dependencies after fixes."
+}

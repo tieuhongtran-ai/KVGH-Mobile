@@ -23,12 +23,17 @@ _G.KvghOpenPoemPanel = function()
         kit.MakeSprite(root, "poemPage", "qb_page_r", 0, -14, 664, 456, 177, {1, 1, 1, 1})
         kit.MakeSprite(root, "poemArt", "kvgh_bg_offer_perm", 0, 40, 628, 320, 178, {1, 1, 1, 1})
         kit.MakeSprite(root, "poemShade", "gs_white", 0, 40, 628, 320, 179, {0.03, 0.05, 0.04, 0.60})
-        local makeBlock = kit.MakeLabelBlock or kit.MakeLabelLeft
-        makeBlock(root, "poemVerse", -285, 130, 580, 180, 17, 181, {0.98, 0.95, 0.86, 1}, [=[Thân là cao thủ khét gần xa,
-Chưởng pháp tung ra sập cả nhà.
-Vợ quát một câu: "Ra rửa bát!"
-Cúi đầu vâng dạ, chẳng kêu ca.]=])
-        kit.MakeLabelLeft(root, "poemSignature", -285, -54, 580, 26, 16, 181, {1.00, 0.86, 0.42, 1}, "Mod by Lưu Vũ")
+        local verses = {
+            "Thân là cao thủ khét gần xa,",
+            "Chưởng pháp tung ra sập cả nhà.",
+            'Vợ quát một câu: "Ra rửa bát!"',
+            "Cúi đầu vâng dạ, chẳng kêu ca.",
+        }
+        for i, verse in ipairs(verses) do
+            kit.MakeLabelCenter(root, "poemVerse" .. i, 0, 112 - (i - 1) * 38, 580, 32, 21, 181, {0.98, 0.95, 0.86, 1}, verse)
+        end
+        local _, signature = kit.MakeLabelCenter(root, "poemSignature", 165, -86, 250, 28, 16, 181, {1.00, 0.86, 0.42, 1}, "Mod by Lưu Vũ")
+        if signature then pcall(function() signature.alignment = 3 end) end
         kit.MakeSprite(root, "poemFooter", "gs_white", 0, -170, 628, 74, 178, {0.07, 0.11, 0.10, 0.94})
         kit.MakeLabelCenter(root, "poemWish", 0, -170, 600, 32, 16, 181, {0.98, 0.95, 0.86, 1}, "Chúc mọi người chơi game vui vẻ!")
         mPoemRoot = root

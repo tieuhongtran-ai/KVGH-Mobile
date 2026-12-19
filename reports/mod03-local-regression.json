@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-19",
+  "scope": "Local isolated test using actual AST-extracted create_character from existing overlay and original game_server/protocol functions, temporary SQLite with original schema, mocked unrelated inventory/mail/backup and client network dependencies",
+  "results": [
+    {
+      "id": "protocol",
+      "status": "PASS",
+      "detail": "Exact round trip integer boundaries including 2 billion and four-value array"
+    },
+    {
+      "id": "create_offline_dev",
+      "status": "PASS",
+      "detail": "Four balances initialized to 2 billion and persisted after reconnect"
+    },
+    {
+      "id": "create_offline_nondev",
+      "status": "PASS",
+      "detail": "Original balances preserved"
+    },
+    {
+      "id": "create_public_offline",
+      "status": "PASS",
+      "detail": "Original balances preserved"
+    },
+    {
+      "id": "create_online_dev",
+      "status": "PASS",
+      "detail": "Original balances preserved"
+    },
+    {
+      "id": "create_online_public",
+      "status": "PASS",
+      "detail": "Original balances preserved"
+    },
+    {
+      "id": "deduct_money",
+      "status": "PASS",
+      "detail": "Read 2 billion, subtract 12345 exactly, clamp to zero on overdraft"
+    },
+    {
+      "id": "deduct_gold",
+      "status": "PASS",
+      "detail": "Read 2 billion, subtract 12345 exactly, clamp to zero on overdraft"
+    },
+    {
+      "id": "deduct_gold_bind",
+      "status": "PASS",
+      "detail": "Read 2 billion, subtract 12345 exactly, clamp to zero on overdraft"
+    },
+    {
+      "id": "deduct_khi_van_pts",
+      "status": "PASS",
+      "detail": "Read 2 billion, subtract 12345 exactly, clamp to zero on overdraft"
+    },
+    {
+      "id": "original_upper_cap",
+      "status": "PASS",
+      "detail": "Three currency add_char_field functions clamp at 2 billion"
+    }
+  ],
+  "passed": 11,
+  "failed": 0,
+  "remaining": [
+    "Actual Android/Unity HUD display and real shop transaction integration",
+    "Separate upper cap for khi_van_pts not established",
+    "Existing characters unchanged; elevated starting balance only in authorized offline development mode",
+    "No end-to-end runtime or installation test"
+  ],
+  "apk_built": false,
+  "actions_triggered": false,
+  "source_changed": false
+}

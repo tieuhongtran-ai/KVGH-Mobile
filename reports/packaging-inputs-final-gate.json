@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-19",
+  "status": "PACKAGING_INPUTS_READY_AUTHORIZED_SOURCE_BLOCKED",
+  "python_payload": {
+    "drive_file_id": "1XVFWmgoTArBLfKGA8gMOIe2i5LfGbd2j",
+    "bytes": 11144962,
+    "sha256": "f56cb50e965213f8eca4e40722c0cdb3147d18687ebbe9ac639eea3b321775df",
+    "members": 682,
+    "changed": 5,
+    "unchanged": 677,
+    "crc": "PASS",
+    "drive_hash": "PASS"
+  },
+  "branding": {
+    "entries": 16,
+    "pngs": 15,
+    "status": "ready as packaging inputs"
+  },
+  "launcher": {
+    "hook_commit": "c9640062a4cf0d26232fb10ac9c20be1e165c040",
+    "apply_tool_commit": "49d911489a86134419355fa60968043e006fff61",
+    "anchor": "PASS exact one match in recovered LaunchFlow.download",
+    "stock_downloader_preserved": true,
+    "isolated_javac": "PASS",
+    "isolated_tests": [
+      "No import preserves stock download flow",
+      "Incomplete import rejected"
+    ],
+    "source_apply": "BLOCKED: original recovered LaunchFlow.prepare, ChainDownloader.fetchLink and MainActivity.onActivityResult incomplete; authorized original buildable source needed for source-based approach",
+    "picker": "not wired",
+    "release_visibility": "private; authorized import required"
+  },
+  "toolchain": {
+    "workflow_run": 50479055413,
+    "conclusion": "success",
+    "sdk_tools": [
+      "d8",
+      "apksigner",
+      "zipalign",
+      "aapt2"
+    ],
+    "adapter_dex_compilation": "PASS (ReleaseZipSource, ChainReleaseImport only; temporary DEX)",
+    "apk_created": false
+  },
+  "runtime": {
+    "script_plain_sha256": "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e",
+    "script_locked_sha256": "88f2add5c845023cd6977b26f7d5b2c3d4e443693db4dab51cbcac6872128fc0",
+    "script_locked_format": "KVGHLOCK",
+    "original_behavior": "MainActivity.Env.appFiles supplies script_locked.kvgh as runtime script.bdd; native transform and stock sync to Unity patch directory; authorized mod export required to preserve protected runtime behavior",
+    "original_signer_cert_sha256": "a82b1ef2b117272172fe15e66c981030ce585316999b31b4d263a1b8f5b17a36",
+    "signing_key_available": false,
+    "signer_note": "A different test signing identity is not an in-place update and compatibility is not established. Do not solicit private key through chat."
+  },
+  "build_allowed": false,
+  "apk_built": false,
+  "data_changed": false,
+  "artifact_created": false,
+  "required": "Authorized buildable Android project and supported protected-resource export/signing workflow, or developer-provided mod build; then integrate authorized file import and run device test."
+}

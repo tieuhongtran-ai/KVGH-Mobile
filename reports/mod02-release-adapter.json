@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-19",
+  "status": "ADAPTER_IMPLEMENTED_NOT_CONNECTED_TO_APK",
+  "release": {
+    "tag": "data-v1.0",
+    "asset_id": 905353238,
+    "size": 1656624492,
+    "sha256": "e03b9c34cf95dd2f6d309c26e6485b6d8e21c7954ea213a87323c59f2ec208b7",
+    "metadata_verified": true,
+    "archive_downloaded": false,
+    "visibility": "private"
+  },
+  "source": {
+    "path": "mods/mod02/ReleaseZipSource.java",
+    "commit": "016f083212d4a6d175da0245c1acff4cdea15372",
+    "tested_blob_sha": "bbb8c34213e85a07c1efe8654e67296ed251b899",
+    "javac": "PASS"
+  },
+  "fixture_tests": [
+    {
+      "name": "exact resource path; ignored non-resource entries",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate normalized resource rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "missing resource rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong hash rejection and partial staging cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "oversized resource rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid manifest path rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "incorrect full archive rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "incorrect import stream rejection",
+      "status": "PASS"
+    }
+  ],
+  "original_apk": {
+    "manifest": "assets/kvgh_chain.json",
+    "links": 8,
+    "effective_resources": 523,
+    "patch": 71,
+    "audio": 452,
+    "script_in_chain": false,
+    "settings_in_chain": false,
+    "loader": "LaunchFlow.download -> ChainDownloader.fetch; original format is offset-indexed BIN, not ZIP",
+    "additional_integration": "MainActivity.Env.prepareBundles calls transformRuntimeBdd; preserve native guard and validate authorized mod script survives initialization"
+  },
+  "remaining": [
+    "Access: private release requires user-authorized download/import or authorized distribution endpoint",
+    "Verify exact ZIP contents including modified script.bdd and original audio requirements; release metadata is not proof of content",
+    "Connect adapter to original launcher and transactional installer; validate staging/commit and original integrity checks; add authorized file picker if private",
+    "No APK built or Android runtime test; old downloader still used by original APK"
+  ],
+  "build_allowed": false,
+  "apk_built": false,
+  "actions_triggered": false
+}

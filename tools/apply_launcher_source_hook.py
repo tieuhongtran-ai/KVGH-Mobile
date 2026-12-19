@@ -32,7 +32,7 @@ def main():
     if args.output_dir.exists():
         raise SystemExit("Output exists")
     args.output_dir.mkdir(parents=True)
-    (args.output_dir/"LaunchFlow.java").write_text(body.replace(ANCHOR, ANCHOR+INSERT, 1),encoding="utf-8")
+    (args.output_dir/"LaunchFlow.java").write_text(body.replace("downloader(meter).fetch(chainManifest, list);", INSERT.strip(), 1),encoding="utf-8")
     mods=Path(__file__).resolve().parents[1]/"mods/mod02"
     for n in ("ReleaseLauncherHook.java","ReleaseZipSource.java","ChainReleaseImport.java"):
         shutil.copy2(mods/n,args.output_dir/n)

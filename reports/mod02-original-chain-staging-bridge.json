@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-19",
+  "status": "STAGING_BRIDGE_TESTED_LAUNCHER_NOT_WIRED",
+  "commits": {
+    "bridge": "63f916bee1daf0f6fccc7f9675b12612ae1e018f",
+    "test": "ca61fa3d2ca3ef7370265f92fe65155d76686efe"
+  },
+  "tested_blobs": {
+    "bridge": "fc24e54f0d9b4142fe6577e73cfd01b702a55982",
+    "test": "b33972378998895e378120c6aba3e8ddadf0ebdc"
+  },
+  "original_source_inspection": {
+    "archive": "authorized-apk-results.tar.gz",
+    "local_archive_incomplete": true,
+    "selected_java_files_readable": true,
+    "staging": "ChainDownloader.stagedFile routes patch entries to stageExt and other entries to stageInt, with suffix first 16 characters of SHA-256",
+    "hook": "LaunchFlow.download",
+    "commit": "retain original ChainStore.commit",
+    "runtime": "MainActivity.Env.appFiles loads script_locked.kvgh from APK, prepareBundles calls transformRuntimeBdd then copies runtime script/settings into Unity patch directories; modified Drive script may be replaced",
+    "decompilation_gaps": [
+      "LaunchFlow.prepare",
+      "ChainDownloader.fetchLink"
+    ]
+  },
+  "tests": [
+    {
+      "name": "javac bridge and regression",
+      "status": "PASS"
+    },
+    {
+      "name": "stage 452 original verified OGG and original gui.bdd fixture with stock naming and routing",
+      "status": "PASS",
+      "count": 453
+    },
+    {
+      "name": "reuse already verified staging",
+      "status": "PASS"
+    },
+    {
+      "name": "reject same-size corrupted staging file",
+      "status": "PASS"
+    },
+    {
+      "name": "reject unsafe paths",
+      "status": "PASS"
+    }
+  ],
+  "remaining": [
+    "Actual launcher integration and authorized archive picker/download flow for private Release and audio supplement",
+    "Original authenticated runtime transformation and authorized mod script packaging; no change to security/entitlement checks",
+    "Complete buildable Android source or supported mod API/toolchain, Android SDK and authorized signing",
+    "Real full DATA and device startup test"
+  ],
+  "local_tools": {
+    "java": true,
+    "javac": true,
+    "apktool": false,
+    "apksigner": false,
+    "adb": false,
+    "aapt": false,
+    "zipalign": false
+  },
+  "build_allowed": false,
+  "apk_built": false,
+  "workflow_triggered": false,
+  "data_changed": false
+}

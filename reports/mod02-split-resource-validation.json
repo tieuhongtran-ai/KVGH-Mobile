@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-19",
+  "status": "PARTIAL_PREBUILD_VERIFIED",
+  "audio_bundle_inspection": {
+    "method": "Local original Drive bytes, full UnityFS block decompression; count FSB5 markers, inspect names and OggS signatures, no runtime playback test",
+    "bundles": [
+      {
+        "name": "audio.bdd",
+        "bytes": 180943689,
+        "unpacked_bytes": 181051512,
+        "sha256": "54ff97bff8cf1d8a0d756d53f102dff8d29002985d4312494997da2c9495696e",
+        "fsb5_markers": 75,
+        "ogg_markers": 0,
+        "manifest_stem_matches": 0
+      },
+      {
+        "name": "audiosound.bdd",
+        "bytes": 5734736,
+        "unpacked_bytes": 5840036,
+        "sha256": "0e991a09a1c206b83e19829bd0c34651fc401d49c361ef1ecd394b35e82fc815",
+        "fsb5_markers": 375,
+        "ogg_markers": 0,
+        "manifest_stem_matches": 0
+      }
+    ],
+    "apk_embedded_wav": {
+      "count": 512,
+      "total_bytes": 2048,
+      "all_payloads": "RIFF",
+      "exact_manifest_ogg_matches": 0
+    },
+    "interpretation": "Existing BDDs contain actual sound payloads; no matching OGG identifiers or streams observed. Decoded sound equivalence not established; do not overwrite BDDs."
+  },
+  "supplement": {
+    "workflow_run": 50474317398,
+    "artifact_id": 17304261993,
+    "inner_zip_bytes": 37215795,
+    "inner_zip_sha256": "73e7e37d016297fffb7908ca0b1cf79cc1643c4b1fbb6702ac2353a4e897b4cc",
+    "verified_original_files": 452
+  },
+  "java": {
+    "commit": "515ea48baa4fbfa378c0176e1968bd04b94b3049",
+    "tested_blob": "79d68e9a62807f9bc443cb5589c8815e336a0dca",
+    "javac": "PASS",
+    "tests": [
+      {
+        "name": "Actual verified 452-file supplement and synthetic BDD fixture stage together",
+        "status": "PASS"
+      },
+      {
+        "name": "Second archive missing resources; entire staging cleaned",
+        "status": "PASS"
+      },
+      {
+        "name": "Invalid supplement archive rejected",
+        "status": "PASS"
+      }
+    ]
+  },
+  "source_overlays": {
+    "python_r2": {
+      "files": 5,
+      "compile": "PASS",
+      "crc": "PASS",
+      "four_balance_literals": 1500000000
+    },
+    "branding": {
+      "files": 16,
+      "crc": "PASS"
+    }
+  },
+  "remaining": [
+    "Connect Java adapter to authorized launcher and verify original manifest/runtime transformation; do not bypass NativeGuard or entitlement checks",
+    "Provide user-authorized import or authorized distribution endpoint for private release and supplementary resources",
+    "Authorized Android signing/build toolchain and on-device test; no working Android runtime in current environment"
+  ],
+  "build_allowed": false,
+  "apk_built": false,
+  "data_zip_changed": false,
+  "actions_triggered_this_turn": false
+}

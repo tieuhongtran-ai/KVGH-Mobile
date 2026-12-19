@@ -35,6 +35,16 @@ final class ReleaseLauncherHook {
         return stageIfImported(privateImportDir, stageExt, stageInt, entries);
     }
 
+    /** Only called after the original ChainStore commits successfully. */
+    static void cleanupAfterCommit(File privateImportDir) {
+        try {
+            new File(privateImportDir, "com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip").delete();
+            new File(privateImportDir, "KVGH-audio-supplement.zip").delete();
+        } catch (SecurityException ignored) {
+            // Cleanup is best-effort and must not invalidate an installed chain.
+        }
+    }
+
     static boolean stageIfImported(File privateImportDir, File stageExt, File stageInt,
                                    List<ChainManifest.Entry> entries) throws IOException {
         if (entries.isEmpty()) return true;

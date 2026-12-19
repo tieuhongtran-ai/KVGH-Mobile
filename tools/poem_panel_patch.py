@@ -12,7 +12,7 @@ import lz4.block
 BDD_SHA = "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e"
 EXPECTED = {
     "ui_primary_uilogic.lua": ("ba064bac206aa7a58bc3d2cdfd7f25ce21ef8226cff13d3f5415816c0980585b",
-                               "d466b817a8de2d8bbe2a6762b31657a09ec09cfc1256d280a62ccb4c3151d1d9"),
+                               "f7469f7fc8a20205ff0d23356d1ec1bd3ebeceb64cdf117b220027d753096077"),
     "ui_primary_high.lua": ("b613a09c00d258569470e7cc9188223ec90fd1f03302d084f8c44e7958d0c6ac",
                             "84a274d63069f57d2c0c8110ad968400b111b0c27f353b4e4bef0a69ae9cd251"),
 }

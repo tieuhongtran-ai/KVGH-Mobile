@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "source": "Google Drive metadata 2026-12-19; local verification pending",
+  "files": [
+    {
+      "name": "input.apk",
+      "bytes": 132621745,
+      "sha256": "7b52de8675c871bf80112f3d3e5dd2e3ef2e5fa0caa9a33917265f420655698e"
+    },
+    {
+      "name": "authorized-apk-results.tar.gz",
+      "bytes": 219927860,
+      "sha256": "2349c577816e2014cbcabdc1fdbeaef7b46a8e0cd74c550eff1cdb35b5a6bc2d"
+    },
+    {
+      "name": "authorized-native-pseudocode.tar.gz",
+      "bytes": 17247508,
+      "sha256": "6dea7b5f4f488e4a9d1019752372f7d1f6b664a6c496ad7fbce7a91e064e09b8"
+    },
+    {
+      "name": "authorized-isil.tar.gz",
+      "bytes": 37798662,
+      "sha256": "3d5f5ba893d5a342e406d13ab4ddc20da03aa2941ba2dbe204db15369c14fdfe"
+    },
+    {
+      "name": "authorized-native-remaining.tar.gz",
+      "bytes": 102761,
+      "sha256": "e6e85767ca6c29f00aac85b802f9cca120b67ce10e851ad06c397a8fc275eee2"
+    },
+    {
+      "name": "authorized-diffable-cs.tar.gz",
+      "bytes": 1641162,
+      "sha256": "cd0beffc4a0ba974e130115042bc19b05fc9fc02e1f6ad5ed949423dc74f7128"
+    },
+    {
+      "name": "authorized-native-final-audit.tar.gz",
+      "bytes": 1128202,
+      "sha256": "4aad90571cb1faca3b1de3944f9fd0cb3bedbd5d55ba41525b831634dc7db0ea"
+    },
+    {
+      "name": "authorized-csharp-recovery.tar.gz",
+      "bytes": 1233403,
+      "sha256": "cb4ee2b1aad53be1eafff73ce5fea6e52e69ed1da656bd0b0819b7fab2218b22"
+    },
+    {
+      "name": "authorized-assets-server.tar.gz",
+      "bytes": 2495369,
+      "sha256": "6512176a01e9fa9e932415bc27e433bba43ad05025d523dde40aa0418a7c8be5"
+    },
+    {
+      "name": "KVGH-Mobile-input-recovery-7b52de86-50441775004.tar.gz",
+      "bytes": 40682,
+      "sha256": "cb7e3a215bbb03317ef8ce9c03e4dff0fd584f6d99a7119be53f2b19621e9370"
+    },
+    {
+      "name": "KVGH-Mobile-input-recovery-7b52de86-50441775004.zip",
+      "bytes": 69008,
+      "sha256": "c6dc8137512a7039f6be23b7127660e26585445552a031eed1f0c4746f592609"
+    }
+  ]
+}

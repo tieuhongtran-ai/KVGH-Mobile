@@ -1,4 +1,4 @@
-"""Prepare one optional data-import hook for the pinned, authorized launcher.
+"""Prepare the release-only data transport for the pinned, authorized launcher.
 Does not alter authentication, entitlement, manifest verification, or native guards.
 """
 import argparse
@@ -8,7 +8,7 @@ from pathlib import Path
 EXPECTED = "34a4e0df3d2ca44e4c4f7533bce08da63b98696a41bd2ecba62fd3968504b7c9"
 METHOD = ".method private download(Lcom/chipop/kiemvongoffline/ChainManifest;Ljava/util/List;)V\n"
 ANCHOR = "    move-object/from16 v2, p2\n\n"
-HOOK = """    # Optional authorized DATA import; original downloader remains authoritative.
+HOOK = """    # Verified release import only; original ChainStore commit remains authoritative.
     iget-object v0, v1, Lcom/chipop/kiemvongoffline/LaunchFlow;->store:Lcom/chipop/kiemvongoffline/ChainStore;
 
     new-instance v3, Ljava/io/File;
@@ -38,9 +38,15 @@ def prepare(raw):
     method = source[start:end]
     if method.count(ANCHOR) != 1 or ".locals 17" not in method:
         raise ValueError("Unexpected registers or insertion anchor")
-    patched = method.replace(ANCHOR, ANCHOR + HOOK, 1)
+    marker = "    .line 322\n    :cond_0\n"
+    if method.count(marker) != 1 or method.count("ChainDownloader;->fetch(") != 1:
+        raise ValueError("Unexpected stock download flow")
+    # Keep the original empty-list fast path; replace only the resource transfer.
+    patched = method[:method.index(marker)] + marker + HOOK + "    return-void\n"
     result = source[:start] + patched + source[end:]
-    if result.count(HOOK) != 1 or result.replace(HOOK, "", 1) != source:
+    if result.count(HOOK) != 1 or "ChainDownloader;->fetch(" in patched:
+        raise ValueError("Legacy transfer remains")
+    if result[:start] != source[:start] or result[start+len(patched):] != source[end:]:
         raise ValueError("Unexpected unrelated change")
     return result.encode("utf-8")
 
@@ -52,7 +58,7 @@ def main():
     data = prepare(a.original.read_bytes())
     with a.output.open("xb") as f:
         f.write(data)
-    print("Prepared one method insertion; original preserved. Not assembled or signed.")
+    print("Prepared release-only transfer method; stock caller and commit preserved. Not assembled or signed.")
 
 if __name__ == "__main__":
     main()

@@ -9,6 +9,14 @@ EXPECTED = "34a4e0df3d2ca44e4c4f7533bce08da63b98696a41bd2ecba62fd3968504b7c9"
 METHOD = ".method private download(Lcom/chipop/kiemvongoffline/ChainManifest;Ljava/util/List;)V\n"
 ANCHOR = "    move-object/from16 v2, p2\n\n"
 HOOK = """    # Verified release import only; original ChainStore commit remains authoritative.
+    const-string v3, "Dang tai va giai nen DATA"
+
+    const-string v4, "GitHub Release - xac minh SHA-256"
+
+    const/4 v5, -0x1
+
+    invoke-direct {v1, v3, v4, v5}, Lcom/chipop/kiemvongoffline/LaunchFlow;->work(Ljava/lang/String;Ljava/lang/String;I)V
+
     iget-object v0, v1, Lcom/chipop/kiemvongoffline/LaunchFlow;->store:Lcom/chipop/kiemvongoffline/ChainStore;
 
     new-instance v3, Ljava/io/File;
@@ -23,7 +31,7 @@ HOOK = """    # Verified release import only; original ChainStore commit remains
 
     iget-object v5, v0, Lcom/chipop/kiemvongoffline/ChainStore;->stageInt:Ljava/io/File;
 
-    invoke-static {v3, v4, v5, v2}, Lcom/chipop/kiemvongoffline/ReleaseLauncherHook;->stageIfImported(Ljava/io/File;Ljava/io/File;Ljava/io/File;Ljava/util/List;)Z
+    invoke-static {v3, v4, v5, v2}, Lcom/chipop/kiemvongoffline/ReleaseLauncherHook;->stageAutomatically(Ljava/io/File;Ljava/io/File;Ljava/io/File;Ljava/util/List;)Z
 
 """
 

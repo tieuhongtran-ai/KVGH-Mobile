@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-19",
+  "status": "MINIMAL_LAUNCHER_PATCH_PREPARED_STATIC_ONLY",
+  "input": {
+    "path": "android/smali/com/chipop/kiemvongoffline/LaunchFlow.smali",
+    "bytes": 107928,
+    "sha256": "34a4e0df3d2ca44e4c4f7533bce08da63b98696a41bd2ecba62fd3968504b7c9",
+    "recovered_file_readable": true
+  },
+  "patch": {
+    "commit": "2505f785f34458ada5127f5b2d4770331e68ec0f",
+    "path": "tools/prepare_launcher_smali.py",
+    "tested_blob": "e1fe21dc02fb99eee3e163047c8c1f378f11bb5e",
+    "output_bytes": 108723,
+    "output_sha256": "d6adb66f649ca2b72a0e7b6908c8b4b84da24e1e0a14224e84648545f62026d0",
+    "scope": "One insertion into LaunchFlow.download; reuse original ChainStore roots and manifest entries. Original remaining, metered consent, fetch, hash verification, repair, and commit unchanged. Does not alter any protected resource or entitlement check."
+  },
+  "static_checks": {
+    "exact_one_insertion": "PASS",
+    "remove_insertion_recovers_original": "PASS",
+    "reject_unknown_bytes": "PASS",
+    "reject_repatch": "PASS",
+    "original_entry_schema_and_store_fields": "inspected in recovered Smali"
+  },
+  "fallback_test": {
+    "scope": "Local javac and java with original-shaped fixture, not Android",
+    "hook_blob": "c093279916630fe848dca04732ae0d02ecd09e28",
+    "test_blob": "d78c9d9ad9bc5d28edb5a41f2a4b37907487bb77",
+    "fixture_blob": "19f621e4de505de6af75096b154103d1a3221ba6",
+    "passed": 7,
+    "failed": 0
+  },
+  "remaining": [
+    "Assemble and validate actual DEX with complete authorized Android packaging inputs; Smali assembler unavailable locally",
+    "Authorized ZIP import into app-private directory; no file picker connected",
+    "Supported protected runtime resource export for MOD01 and approved signing configuration"
+  ],
+  "data_checkpoint": "523/523 preserved; not rerun",
+  "apk_built": false,
+  "build_allowed": false,
+  "workflow_triggered": false
+}

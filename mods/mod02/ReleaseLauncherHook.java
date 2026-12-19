@@ -9,6 +9,32 @@ import java.util.List;
 final class ReleaseLauncherHook {
     private ReleaseLauncherHook() {}
 
+    /** Invoked by launcher worker; missing archives are downloaded, never by old transport. */
+    static boolean stageAutomatically(File privateImportDir, File stageExt, File stageInt,
+                                      List<ChainManifest.Entry> entries) throws IOException {
+        if (entries.isEmpty()) return true;
+        for (ChainManifest.Entry e : entries) {
+            try {
+                new ChainReleaseImport.Resource(e.path, e.size, e.sha256);
+            } catch (IllegalArgumentException invalid) {
+                throw new IOException("Invalid release manifest resource", invalid);
+            }
+        }
+        if (!privateImportDir.isDirectory() && !privateImportDir.mkdirs())
+            throw new IOException("Cannot create DATA download directory");
+        File base = new File(privateImportDir, "com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip");
+        File audio = new File(privateImportDir, "KVGH-audio-supplement.zip");
+        long needed = (base.exists() ? 0L : ReleaseZipSource.SIZE)
+                    + (audio.exists() ? 0L : ReleaseZipSource.SUPPLEMENT_SIZE);
+        if (privateImportDir.getUsableSpace() < needed)
+            throw new IOException("Not enough free space to download DATA");
+        if (!base.exists()) ReleaseZipSource.download(base);
+        else ReleaseZipSource.verifyArchive(base);
+        if (!audio.exists()) ReleaseZipSource.downloadSupplement(audio);
+        else ReleaseZipSource.verifySupplement(audio);
+        return stageIfImported(privateImportDir, stageExt, stageInt, entries);
+    }
+
     static boolean stageIfImported(File privateImportDir, File stageExt, File stageInt,
                                    List<ChainManifest.Entry> entries) throws IOException {
         if (entries.isEmpty()) return true;

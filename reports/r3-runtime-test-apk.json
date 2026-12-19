@@ -1,0 +1,30 @@
+{
+  "status": "SIGNED_TEST_APK",
+  "filename": "Hiep-Khach-Giang-Ho-R3-TEST.apk",
+  "bytes": 133729825,
+  "sha256": "5f3582448849003c26691b8967609cfc3157b563fa08299817deeb140c8f60af",
+  "dex": {
+    "run": 50488167049,
+    "sha256": "65915d5d30f50e73aea91000b44081e6213819e5d483ec8065e066767a0e6d8e"
+  },
+  "python_sha256": "eb940aa1f7137bf8ba5abbf41f2e50e2ebfaa9bfdab37f70102cdae17a4a0343",
+  "changed_from_diagnostic": [
+    "classes.dex",
+    "assets/kvgh_py_env.zip"
+  ],
+  "unchanged_entries": 119,
+  "crc": "PASS",
+  "alignment": "104 stored entries; 70 native 16KiB; PASS",
+  "signature": {
+    "v2": true,
+    "v3": true,
+    "certificate_sha256": "61e0482e6539ccb9a5089c8a521728218d4bd8b9f11fa7dd88c47531f3c3423a",
+    "identity": "new ephemeral test signer; incompatible in-place update of previous diagnostic"
+  },
+  "limitations": [
+    "Device runtime not yet tested",
+    "Poem is independent cosmetic panel; original offer panel remains",
+    "Starter economy applies only to new standalone offline characters",
+    "Existing data may skip automatic download"
+  ]
+}

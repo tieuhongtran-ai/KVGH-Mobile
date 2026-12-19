@@ -33,5 +33,10 @@ public final class LauncherFallbackTest {
         File saved=new File(ext,"sentinel"); Files.write(saved.toPath(),new byte[]{7,8,9});
         rejected(()->ReleaseLauncherHook.stageIfImported(imp,ext,in,valid),"corrupt ZIP rejected");
         check(Arrays.equals(Files.readAllBytes(saved.toPath()),new byte[]{7,8,9}) && ext.list().length==1 && in.list().length==0,"existing staging intact; no unverified writes");
+        check(ReleaseLauncherHook.stageAutomatically(imp,ext,in,Collections.emptyList()),"already installed: no automatic transfer");
+        rejected(()->ReleaseLauncherHook.stageAutomatically(imp,ext,in,valid),"automatic mode rejects corrupt cached ZIPs");
+        File keep=new File(imp,"keep.txt"); Files.write(keep.toPath(),new byte[]{9});
+        ReleaseLauncherHook.cleanupAfterCommit(imp);
+        check(!base.exists() && !audio.exists() && keep.isFile() && saved.isFile(),"post-commit cleanup deletes only the two temporary ZIPs");
     }
 }

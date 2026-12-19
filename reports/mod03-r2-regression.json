@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-19",
+  "status": "AFFECTED_SOURCE_REGRESSION_PASS",
+  "source_commit": "3a12a2ed5835f659eee6fba0520025b933b6e627",
+  "scope": "Actual AST-extracted game functions; SQLite original schema; mocked inventory, transport and unrelated services. Android not tested.",
+  "tests": [
+    {
+      "id": "create_offline_publicfalse_devfalse",
+      "status": "PASS"
+    },
+    {
+      "id": "create_offline_publicfalse_devtrue",
+      "status": "PASS"
+    },
+    {
+      "id": "create_offline_publictrue_devfalse",
+      "status": "PASS"
+    },
+    {
+      "id": "create_offline_publictrue_devtrue",
+      "status": "PASS"
+    },
+    {
+      "id": "create_online_publicfalse_devfalse",
+      "status": "PASS"
+    },
+    {
+      "id": "create_online_publicfalse_devtrue",
+      "status": "PASS"
+    },
+    {
+      "id": "create_online_publictrue_devfalse",
+      "status": "PASS"
+    },
+    {
+      "id": "create_online_publictrue_devtrue",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_money_purchase_and_reject",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_gold_purchase_and_reject",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_gold_bind_purchase_and_reject",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_khi_van_pts_purchase_and_reject",
+      "status": "PASS"
+    },
+    {
+      "id": "cap_money",
+      "status": "PASS"
+    },
+    {
+      "id": "cap_gold",
+      "status": "PASS"
+    },
+    {
+      "id": "cap_gold_bind",
+      "status": "PASS"
+    },
+    {
+      "id": "khi_van_boss_reward_cap",
+      "status": "PASS"
+    },
+    {
+      "id": "khi_van_escort_reward_cap",
+      "status": "PASS"
+    },
+    {
+      "id": "khi_van_mail_reward_cap",
+      "status": "PASS"
+    },
+    {
+      "id": "shop_full_bag_response",
+      "status": "PASS"
+    }
+  ],
+  "passed": 19,
+  "failed": 0,
+  "overlay": {
+    "name": "MOD-01-03-source-overlay-r2.zip",
+    "size": 383752,
+    "sha256": "cd2d0321111572bb11cf137b4a72c0941d094b57ac61156acb27aeb16633dad2",
+    "compile": "5/5",
+    "crc": "PASS"
+  },
+  "build_allowed": false,
+  "remaining": [
+    "Android actual runtime",
+    "MOD02 actual ZIP and launcher integration",
+    "NativeGuard authorized script compatibility and signing/toolchain"
+  ]
+}

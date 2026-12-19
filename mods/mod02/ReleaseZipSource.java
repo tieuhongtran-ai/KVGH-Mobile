@@ -9,6 +9,7 @@ import java.util.zip.*;
 /** Source adapter for the pinned release. Does not change entitlement or chain checks. */
 final class ReleaseZipSource {
     static final String URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip";
+    static final String SUPPLEMENT_URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/KVGH-audio-supplement.zip";
     static final long SIZE = 1656624492L;
     static final String SHA = "e03b9c34cf95dd2f6d309c26e6485b6d8e21c7954ea213a87323c59f2ec208b7";
     static final String ROOT = "com.chipop.kiemvongoffline/";
@@ -48,9 +49,15 @@ final class ReleaseZipSource {
             checkedCopy(in, null, new Spec(SIZE, SHA));
         }
     }
-    /** Private releases require a user-authorized local import. No embedded credentials. */
+    /** Download only the pinned public release assets. No embedded credentials. */
     static void download(File target) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(URL).openConnection();
+        downloadAsset(URL, target, new Spec(SIZE, SHA));
+    }
+    static void downloadSupplement(File target) throws IOException {
+        downloadAsset(SUPPLEMENT_URL, target, new Spec(SUPPLEMENT_SIZE, SUPPLEMENT_SHA));
+    }
+    private static void downloadAsset(String url, File target, Spec spec) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(20000);
         c.setReadTimeout(60000);
         c.setInstanceFollowRedirects(false);
@@ -58,11 +65,11 @@ final class ReleaseZipSource {
             for (int i = 0; i < 6; i++) {
                 int status = c.getResponseCode();
                 if (status == 200) {
-                    try (InputStream in = c.getInputStream()) { accept(in, target); }
+                    try (InputStream in = c.getInputStream()) { acceptAsset(in, target, spec); }
                     return;
                 }
                 if (status == 401 || status == 403 || status == 404)
-                    throw new IOException("Release is private or unavailable; import authorized ZIP");
+                    throw new IOException("DATA Release is unavailable or access is denied");
                 if (status != 301 && status != 302 && status != 303 && status != 307 && status != 308)
                     throw new IOException("Release HTTP " + status);
                 String loc = c.getHeaderField("Location");
@@ -83,11 +90,14 @@ final class ReleaseZipSource {
     }
     /** Called with an authorized file-picker stream, or a successful HTTPS response. */
     static void accept(InputStream in, File target) throws IOException {
+        acceptAsset(in, target, new Spec(SIZE, SHA));
+    }
+    private static void acceptAsset(InputStream in, File target, Spec spec) throws IOException {
         if (target.exists()) throw new IOException("Target already exists");
         File part = File.createTempFile("release-", ".part", target.getAbsoluteFile().getParentFile());
         try {
             try (OutputStream out = new FileOutputStream(part)) {
-                checkedCopy(in, out, new Spec(SIZE, SHA));
+                checkedCopy(in, out, spec);
             }
             if (target.exists() || !part.renameTo(target)) throw new IOException("Cannot install verified ZIP");
         } finally { part.delete(); }

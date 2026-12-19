@@ -1,0 +1,24 @@
+{
+  "starting_balance": 1500000000,
+  "fields": [
+    "money",
+    "gold",
+    "gold_bind",
+    "khi_van_pts"
+  ],
+  "scope": "authorized offline development new characters",
+  "source_commit": "8a723520d8ee9fbdc1bad899f9aa61368ec286fd",
+  "readback": "PASS",
+  "original_currency_cap": 2000000000,
+  "headroom": 500000000,
+  "prior_test_report": "reports/mod03-expanded-regression.json",
+  "remaining": [
+    "Rerun changed starting balance tests",
+    "E01-E03: khi_van_pts reward cap not fixed by lower initial balance",
+    "E04: full inventory shop response unrelated to starting balance",
+    "Regenerate stale source overlay during integration"
+  ],
+  "build_allowed": false,
+  "apk_built": false,
+  "actions_triggered": false
+}

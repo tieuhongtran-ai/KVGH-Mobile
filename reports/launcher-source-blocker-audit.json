@@ -1,0 +1,37 @@
+{
+  "status": "BLOCKED_MISSING_BUILDABLE_SOURCE_AND_SUPPORTED_RUNTIME_EXPORT",
+  "observed": {
+    "drive_source_folder_entries": 19,
+    "local_recovery_archive": {
+      "expected_bytes": 219927860,
+      "observed_bytes": 186220544,
+      "error": "unexpected end of data",
+      "readable_entries": 1659
+    },
+    "readable_java_files_with_decompilation_diagnostic_markers": 13,
+    "total_markers": 28,
+    "affected_launcher_classes": {
+      "LaunchFlow": 2,
+      "ChainDownloader": 2,
+      "ChainStore": 5,
+      "MainActivity": 4
+    },
+    "original_gradle_project": "not located in readable recovered archives",
+    "unity_candidate": "recovery workflow explicitly describes placeholder methods and keeps ILSpy recovery outside Assets; not established buildable",
+    "protected_runtime_export": "no supported exporter identified in available sources"
+  },
+  "preserve": [
+    "523/523 full resource staging PASS",
+    "Python overlay R2",
+    "MOD01 modified BDD",
+    "branding overlay",
+    "Android SDK/DEX preflight"
+  ],
+  "required_inputs": [
+    "Complete authorized Android launcher project (Gradle wrapper, build configuration, Java/Kotlin source and native build inputs) or developer-provided supported mod SDK",
+    "Supported method for exporting modified runtime resource bundle and approved test-signing configuration; do not upload private signing keys to chat"
+  ],
+  "build_attempted": false,
+  "apk_created": false,
+  "notes": "No additional DATA or repeated CI resource test is needed. Local archive truncation does not prove the Drive copy is damaged. Diagnostic marker count is not a count of distinct missing methods."
+}

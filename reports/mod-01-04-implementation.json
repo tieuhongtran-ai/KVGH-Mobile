@@ -1,0 +1,49 @@
+{
+  "source_apk_sha256": "7b52de8675c871bf80112f3d3e5dd2e3ef2e5fa0caa9a33917265f420655698e",
+  "requirements": [
+    {
+      "id": "MOD-01",
+      "status": "BLOCKED_PENDING_UI_MAPPING",
+      "scope": "Remove offer entry and its dedicated purchase UI without modifying entitlements or access controls",
+      "evidence": "VietQrGenerator Java source and Server/payment_watch.py present; offer HUD entry not mapped",
+      "blocker": "Incomplete local recovered archive; no verified independent UI entry point"
+    },
+    {
+      "id": "MOD-02",
+      "status": "DEFERRED_BY_AGREEMENT",
+      "scope": "Versioned authorized DATA distribution from Releases, after final packaging"
+    },
+    {
+      "id": "MOD-03",
+      "status": "BLOCKED_EXACT_AMOUNT",
+      "scope": "Local/offline game economy only",
+      "requested": 1000000000000,
+      "evidence": "Server/database.py create_character initializes money, gold, gold_bind; SQLite INTEGER supports 64-bit. Server/game_server.py uses khi_van_pts. Server/protocol.py encode_lua_val encodes numeric values outside signed int32 as IEEE float32; 1000000000000 rounds to 999999995904.",
+      "blocker": "Client serialization, arithmetic, display and save compatibility need validation; no balance or entitlement change applied"
+    },
+    {
+      "id": "MOD-04",
+      "status": "RESOURCE_OVERLAY_VERIFIED_NOT_APPLIED",
+      "old_name": "Kiếm Võng Giang Hồ",
+      "new_name": "Hiệp Khách Giang Hồ",
+      "overlay_entries": 16,
+      "icon_pngs": 15,
+      "overlay_sha256": "aa9b553d16c7f24fe0f67a655b95188915cfde05ba333bf5fdf9ed8374411d7d",
+      "overlay_bytes": 1157227,
+      "checks": [
+        "Resource pool decoded with only the app name changed",
+        "All 15 PNG sizes match original",
+        "ZIP CRC passed"
+      ],
+      "limitations": "Overlay produced locally; not applied to a signed APK; no installation/runtime validation."
+    }
+  ],
+  "local_recovery_archive": {
+    "actual_bytes": 176160768,
+    "expected_bytes": 219927860,
+    "status": "TRUNCATED",
+    "archive_reader_error": "unexpected end of data"
+  },
+  "original_data_modified": false,
+  "apk_built": false
+}

@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "observed": "2026-12-19",
+  "scope": "Drive directory metadata only; no BDD payload has been parsed or hashed",
+  "patch": {
+    "file_count": 78,
+    "total_bytes": 1850004591,
+    "files": [
+      {
+        "path": "files/patch/audio.bdd",
+        "bytes": 180943689
+      },
+      {
+        "path": "files/patch/audiosound.bdd",
+        "bytes": 5734736
+      },
+      {
+        "path": "files/patch/common.bdd",
+        "bytes": 142570
+      },
+      {
+        "path": "files/patch/excel.bdd",
+        "bytes": 2402688
+      },
+      {
+        "path": "files/patch/exprolesanim.bdd",
+        "bytes": 96434770
+      },
+      {
+        "path": "files/patch/exprolesbone.bdd",
+        "bytes": 676546
+      },
+      {
+        "path": "files/patch/exprolescloth.bdd",
+        "bytes": 4610
+      },
+      {
+        "path": "files/patch/exprolesmat.bdd",
+        "bytes": 39407
+      },
+      {
+        "path": "files/patch/exprolesmesh.bdd",
+        "bytes": 153184872
+      },
+      {
+        "path": "files/patch/exprolesskin.bdd",
+        "bytes": 58867
+      },
+      {
+        "path": "files/patch/expscnmat.bdd",
+        "bytes": 90409
+      },
+      {
+        "path": "files/patch/expscnmesh.bdd",
+        "bytes": 102032916
+      },
+      {
+        "path": "files/patch/gui.bdd",
+        "bytes": 822401
+      },
+      {
+        "path": "files/patch/guires.bdd",
+        "bytes": 55674126
+      },
+      {
+        "path": "files/patch/kvgh_maps_50_51_52_mat.bdd",
+        "bytes": 7520
+      },
+      {
+        "path": "files/patch/kvgh_maps_50_51_52_nav.bdd",
+        "bytes": 330144
+      },
+      {
+        "path": "files/patch/kvgh_maps_50_51_52_ui.bdd",
+        "bytes": 3247010
+      },
+      {
+        "path": "files/patch/kvgh_maps_53_54_55_mat.bdd",
+        "bytes": 6227
+      },
+      {
+        "path": "files/patch/kvgh_maps_53_54_55_nav.bdd",
+        "bytes": 113543
+      },
+      {
+        "path": "files/patch/kvgh_maps_53_54_55_ui.bdd",
+        "bytes": 832406
+      },
+      {
+        "path": "files/patch/models.bdd",
+        "bytes": 80870364
+      },
+      {
+        "path": "files/patch/particles.bdd",
+        "bytes": 23567847
+      },
+      {
+        "path": "files/patch/scenes_copy_baihutang.bdd",
+        "bytes": 16526600
+      },
+      {
+        "path": "files/patch/scenes_copy_baling.bdd",
+        "bytes": 24395835
+      },
+      {
+        "path": "files/patch/scenes_copy_fengxiangzhanchang.bdd",
+        "bytes": 17279682
+      },
+      {
+        "path": "files/patch/scenes_copy_linhaiduchuan.bdd",
+        "bytes": 1705459
+      },
+      {
+        "path": "files/patch/scenes_copy_shamo.bdd",
+        "bytes": 12544292
+      },
+      {
+        "path": "files/patch/scenes_copy_shilianguta.bdd",
+        "bytes": 4865561
+      },
+      {
+        "path": "files/patch/scenes_copy_songjin_ready.bdd",
+        "bytes": 749718
+      },
+      {
+        "path": "files/patch/scenes_copy_songjin_xiao.bdd",
+        "bytes": 25713929
+      },
+      {
+        "path": "files/patch/scenes_field_changbaishan.bdd",
+        "bytes": 34513437
+      },
+      {
+        "path": "files/patch/scenes_field_changbaishanjiao.bdd",
+        "bytes": 64986753
+      },
+      {
+        "path": "files/patch/scenes_field_chientruong1.bdd",
+        "bytes": 8201025
+      },
+      {
+        "path": "files/patch/scenes_field_chientruong2.bdd",
+        "bytes": 9189965
+      },
+      {
+        "path": "files/patch/scenes_field_codiahoason.bdd",
+        "bytes": 32970587
+      },
+      {
+        "path": "files/patch/scenes_field_hoitruongliendau.bdd",
+        "bytes": 6488793
+      },
+      {
+        "path": "files/patch/scenes_field_huvo.bdd",
+        "bytes": 8013588
+      },
+      {
+        "path": "files/patch/scenes_field_lacdiep.bdd",
+        "bytes": 21984925
+      },
+      {
+        "path": "files/patch/scenes_field_linhaixueyuan.bdd",
+        "bytes": 55429636
+      },
+      {
+        "path": "files/patch/scenes_field_linyuguan.bdd",
+        "bytes": 8075458
+      },
+      {
+        "path": "files/patch/scenes_field_mogaoku.bdd",
+        "bytes": 45679858
+      },
+      {
+        "path": "files/patch/scenes_field_qingchengshan.bdd",
+        "bytes": 21956534
+      },
+      {
+        "path": "files/patch/scenes_field_taohuayuan.bdd",
+        "bytes": 27935479
+      },
+      {
+        "path": "files/patch/scenes_maze_baishui.bdd",
+        "bytes": 6472395
+      },
+      {
+        "path": "files/patch/scenes_maze_binghedong.bdd",
+        "bytes": 2766912
+      },
+      {
+        "path": "files/patch/scenes_maze_chiyoudong.bdd",
+        "bytes": 16722317
+      },
+      {
+        "path": "files/patch/scenes_maze_daqiudong.bdd",
+        "bytes": 6854465
+      },
+      {
+        "path": "files/patch/scenes_maze_diancang.bdd",
+        "bytes": 9880800
+      },
+      {
+        "path": "files/patch/scenes_maze_furongdong.bdd",
+        "bytes": 7843941
+      },
+      {
+        "path": "files/patch/scenes_maze_huolang.bdd",
+        "bytes": 7213547
+      },
+      {
+        "path": "files/patch/scenes_maze_jiguan.bdd",
+        "bytes": 7623184
+      },
+      {
+        "path": "files/patch/scenes_maze_jinguang.bdd",
+        "bytes": 27958704
+      },
+      {
+        "path": "files/patch/scenes_maze_longgongdong.bdd",
+        "bytes": 10059165
+      },
+      {
+        "path": "files/patch/scenes_maze_longyandong.bdd",
+        "bytes": 16721576
+      },
+      {
+        "path": "files/patch/scenes_maze_luohantang.bdd",
+        "bytes": 17069333
+      },
+      {
+        "path": "files/patch/scenes_maze_qianxunta.bdd",
+        "bytes": 18534943
+      },
+      {
+        "path": "files/patch/scenes_maze_qinhuangling.bdd",
+        "bytes": 4804880
+      },
+      {
+        "path": "files/patch/scenes_maze_shamomigong.bdd",
+        "bytes": 72006172
+      },
+      {
+        "path": "files/patch/scenes_maze_shanbaodong.bdd",
+        "bytes": 6751891
+      },
+      {
+        "path": "files/patch/scenes_maze_tietamigong.bdd",
+        "bytes": 17030955
+      },
+      {
+        "path": "files/patch/scenes_maze_wuling.bdd",
+        "bytes": 9216123
+      },
+      {
+        "path": "files/patch/scenes_maze_xiangshui.bdd",
+        "bytes": 66971946
+      },
+      {
+        "path": "files/patch/scenes_maze_xiangyang.bdd",
+        "bytes": 2708066
+      },
+      {
+        "path": "files/patch/scenes_maze_xuanyuandong.bdd",
+        "bytes": 3496204
+      },
+      {
+        "path": "files/patch/scenes_maze_yangjiaodong.bdd",
+        "bytes": 26355836
+      },
+      {
+        "path": "files/patch/scenes_maze_yaowangdong.bdd",
+        "bytes": 9573498
+      },
+      {
+        "path": "files/patch/scenes_maze_yuhuadong.bdd",
+        "bytes": 23792420
+      },
+      {
+        "path": "files/patch/scenes_world_baling.bdd",
+        "bytes": 24349241
+      },
+      {
+        "path": "files/patch/scenes_world_bianjing.bdd",
+        "bytes": 21783832
+      },
+      {
+        "path": "files/patch/scenes_world_chengdu.bdd",
+        "bytes": 19103590
+      },
+      {
+        "path": "files/patch/scenes_world_daoxiangcun.bdd",
+        "bytes": 14630827
+      },
+      {
+        "path": "files/patch/scenes_world_linanfu.bdd",
+        "bytes": 9174691
+      },
+      {
+        "path": "files/patch/scenes_world_yonglezhen.bdd",
+        "bytes": 61503172
+      },
+      {
+        "path": "files/patch/scenes.bdd",
+        "bytes": 114225446
+      },
+      {
+        "path": "files/patch/scenesnav.bdd",
+        "bytes": 1523062
+      },
+      {
+        "path": "files/patch/script.bdd",
+        "bytes": 1357735
+      },
+      {
+        "path": "files/patch/settings.bdd",
+        "bytes": 2127654
+      },
+      {
+        "path": "files/patch/smodels.bdd",
+        "bytes": 25371286
+      }
+    ]
+  },
+  "other": {
+    "shader_cache_files": 17,
+    "shader_cache_bytes": 48075,
+    "config_bytes": 449,
+    "metadata_bytes": 8138436,
+    "resources_bytes": 337563,
+    "unity_version_bytes": 36,
+    "data_directory_empty": true,
+    "patch_stage_patch_empty": true
+  }
+}

@@ -1,0 +1,43 @@
+name: Android toolchain preflight (no APK)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Locate Android SDK and signing tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk" && test -d "$sdk/build-tools"
+          bt="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          platform="$(find "$sdk/platforms" -mindepth 2 -maxdepth 2 -name android.jar | sort -V | tail -1)"
+          test -n "$platform"
+          for exe in d8 apksigner zipalign aapt2; do test -x "$bt/$exe"; done
+          "$bt/d8" --version
+          "$bt/apksigner" version
+          "$bt/aapt2" version
+          printf 'BT=%s\nPLATFORM_JAR=%s\n' "$bt" "$platform" >> "$GITHUB_ENV"
+          echo "PASS Android compiler and signing tool executables present"
+      - name: Verify adapters compile to Android DEX in temporary directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          mkdir "$dir/classes" "$dir/dex"
+          javac --release 8 -d "$dir/classes" mods/mod02/ReleaseZipSource.java mods/mod02/ChainReleaseImport.java
+          jar cf "$dir/adapter.jar" -C "$dir/classes" .
+          "$BT/d8" --min-api 26 --lib "$PLATFORM_JAR" --output "$dir/dex" "$dir/adapter.jar"
+          test -s "$dir/dex/classes.dex"
+          echo "PASS adapter Android DEX compilation; no APK, no artifact"

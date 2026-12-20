@@ -1,0 +1,18 @@
+{
+  "status": "BLOCKED_NO_SUPPORTED_EXPORTER_FOUND",
+  "checks": [
+    "Original input APK archive inventory: no standalone exporter executable or script identified",
+    "Developer Android CDN repository README and release inventory: distributed packs and encrypted OTA patches, no exporter identified",
+    "Local recovery archive inventories and exported Unity project checked for tool candidates",
+    "Recovered AssetPathPackageTool public method signatures: Recursive path traversal, no export method identified"
+  ],
+  "prior_verified": {
+    "plain_mod_bdd": "PASS",
+    "archive_run": 50593343745,
+    "launcher_source_run": 50593768515
+  },
+  "online_export_attempt": "NOT_RUN: no verified compatible exporter executable or documented build entrypoint",
+  "next_requirement": "Developer-provided supported export tool or buildable source with resource export support",
+  "apk_built": false,
+  "release_changed": false
+}

@@ -1,0 +1,23 @@
+{
+  "status": "PLAIN_MOD_BDD_VERIFIED_RUNTIME_NOT_TESTED",
+  "original_sha256": "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e",
+  "required_mod_sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25",
+  "bytes": 1711538,
+  "objects": 244,
+  "changed": [
+    "ui_primary_uilogic.lua"
+  ],
+  "unchanged": 243,
+  "source_sha256": "ce5ac46096ee4671f76e201d2820e68d35bde73cc37be6b4415cbf561f4ddd03",
+  "preflight_cases": {
+    "exact_mod": "PASS",
+    "original_rejected": "PASS",
+    "missing_rejected": "PASS",
+    "corrupt_rejected": "PASS"
+  },
+  "fallback_to_original": false,
+  "scope": "Standalone preflight only; Android runtime not changed; protected resource pipeline remains original",
+  "runtime": "NOT_CONNECTED; supported plain mod load path not established",
+  "apk_created": false,
+  "release_changed": false
+}

@@ -22,12 +22,14 @@ namespace HkghAudit
         static void Require(bool condition, string message) {
             if (!condition) throw new InvalidOperationException(message);
         }
-        public static void Run() {
+        public static void RunLinux() { Run(false); }
+        public static void RunAndroid() { Run(true); }
+        static void Run(bool isAndroid) {
             var root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             var output = Path.GetFullPath(Path.Combine(root, "..", "unity-audit-output"));
             Directory.CreateDirectory(output);
             var result = new Result {
-                unityVersion = Application.unityVersion, target = "Android",
+                unityVersion = Application.unityVersion, target = isAndroid ? "Android" : "StandaloneLinux64",
                 smoke = "NOT_RUN", androidExport = "NOT_RUN", modBundle = "NOT_PROVIDED",
                 scope = "Independent Unity Editor test of plain AssetBundle only; no game runtime or protected resource changes"
             };
@@ -37,33 +39,35 @@ namespace HkghAudit
                 const string payload = "HKGH original synthetic test fixture";
                 File.WriteAllText(Path.Combine(root, asset), payload);
                 AssetDatabase.ImportAsset(asset, ImportAssetOptions.ForceSynchronousImport);
-                var temp = Path.Combine(root, "Temp", "HkghBundleAudit", "Linux");
+                var target = isAndroid ? BuildTarget.Android : BuildTarget.StandaloneLinux64;
+                Require(EditorUserBuildSettings.activeBuildTarget == target,
+                    "Editor active target mismatch: " + EditorUserBuildSettings.activeBuildTarget);
+                var temp = Path.Combine(root, "Temp", "HkghBundleAudit", target.ToString());
                 Directory.CreateDirectory(temp);
                 var build = new AssetBundleBuild {
                     assetBundleName = "audit-fixture", assetNames = new[] {asset}
                 };
                 var manifest = BuildPipeline.BuildAssetBundles(temp, new[]{build},
-                    BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.StandaloneLinux64);
-                Require(manifest != null, "AssetBundle export failed");
-                var bundle = AssetBundle.LoadFromFile(Path.Combine(temp,"audit-fixture"));
-                Require(bundle != null,"Synthetic bundle read failed");
-                try {
-                    var text = bundle.LoadAsset<TextAsset>(asset);
-                    Require(text != null && text.text == payload,"Synthetic roundtrip mismatch");
-                } finally {bundle.Unload(true);}
-                result.smoke = "PASS";
-                var android = Path.Combine(root,"Temp","HkghBundleAudit","Android");
-                Directory.CreateDirectory(android);
-                var androidManifest = BuildPipeline.BuildAssetBundles(android, new[]{build},
-                    BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.Android);
-                Require(androidManifest != null && androidManifest.GetAllAssetBundles().Contains("audit-fixture"),
-                    "Android AssetBundle export manifest missing");
-                var exported = File.ReadAllBytes(Path.Combine(android,"audit-fixture"));
+                    BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.ChunkBasedCompression, target);
+                Require(manifest != null && manifest.GetAllAssetBundles().Contains("audit-fixture"),
+                    "AssetBundle export manifest missing");
+                var path = Path.Combine(temp,"audit-fixture");
+                var exported = File.ReadAllBytes(path);
                 Require(exported.Length > 8 && System.Text.Encoding.ASCII.GetString(exported,0,7) == "UnityFS",
-                    "Android AssetBundle output invalid");
-                result.androidExport = "PASS";
+                    "AssetBundle output invalid");
+                if (isAndroid) {
+                    result.androidExport = "PASS";
+                } else {
+                    var bundle = AssetBundle.LoadFromFile(path);
+                    Require(bundle != null,"Linux synthetic bundle read failed");
+                    try {
+                        var text = bundle.LoadAsset<TextAsset>(asset);
+                        Require(text != null && text.text == payload,"Synthetic roundtrip mismatch");
+                    } finally {bundle.Unload(true);}
+                    result.smoke = "PASS";
+                }
                 var mod = Path.Combine(root,"AuditInput","script.bdd");
-                if (File.Exists(mod)) {
+                if (isAndroid && File.Exists(mod)) {
                     result.modBundle = "FAIL";
                     var bytes = File.ReadAllBytes(mod);
                     result.modSha256 = Hash(bytes);

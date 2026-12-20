@@ -48,6 +48,18 @@ final class ReleaseLauncherHook {
         if (!audio.exists()) ReleaseZipSource.downloadSupplement(audio);
         ReleaseZipSource.verifySupplement(audio);
         event(privateImportDir, "AUDIO_OK");
+        List<ChainReleaseImport.Resource> resources = resourcePlan(entries);
+        if (ChainReleaseImport.needsDelta(base, audio, resources)) {
+            File delta = new File(privateImportDir, ReleaseZipSource.DELTA_NAME);
+            event(privateImportDir, "DELTA_REQUIRED");
+            if (!delta.exists()) {
+                if (privateImportDir.getUsableSpace() < ReleaseZipSource.DELTA_SIZE)
+                    throw new IOException("Not enough free space for B277 DATA supplement");
+                ReleaseZipSource.downloadDelta(delta);
+            }
+            ReleaseZipSource.verifyDelta(delta);
+            event(privateImportDir, "DELTA_OK");
+        }
         boolean result = stageIfImported(privateImportDir, stageExt, stageInt, entries);
         event(privateImportDir, "STAGE_OK");
         return result;
@@ -69,6 +81,7 @@ final class ReleaseLauncherHook {
         try {
             new File(privateImportDir, "com.chipop.kiemvongoffline-mod01.zip").delete();
             new File(privateImportDir, "KVGH-audio-supplement.zip").delete();
+            new File(privateImportDir, ReleaseZipSource.DELTA_NAME).delete();
         } catch (SecurityException ignored) {
             // Cleanup is best-effort and must not invalidate an installed chain.
         }
@@ -81,6 +94,22 @@ final class ReleaseLauncherHook {
         File audio = new File(privateImportDir, "KVGH-audio-supplement.zip");
         if (!base.isFile() || !audio.isFile())
             throw new IOException("Missing authorized DATA ZIPs. Import both release archives. Original download source disabled.");
+        List<ChainReleaseImport.Resource> resources = resourcePlan(entries);
+        if ((!stageExt.isDirectory() && !stageExt.mkdirs()) ||
+            (!stageInt.isDirectory() && !stageInt.mkdirs())) throw new IOException("Cannot create staging roots");
+        ReleaseZipSource.verifyArchive(base);
+        ReleaseZipSource.verifySupplement(audio);
+        File delta = null;
+        if (ChainReleaseImport.needsDelta(base,audio,resources)) {
+            delta = new File(privateImportDir, ReleaseZipSource.DELTA_NAME);
+            if (!delta.isFile()) throw new IOException("Missing verified B277 DATA supplement");
+            ReleaseZipSource.verifyDelta(delta);
+        }
+        ChainReleaseImport.stageVerified(base,audio,delta,stageExt,stageInt,resources);
+        return true;
+    }
+
+    private static List<ChainReleaseImport.Resource> resourcePlan(List<ChainManifest.Entry> entries) throws IOException {
         List<ChainReleaseImport.Resource> resources = new ArrayList<>();
         for (ChainManifest.Entry e : entries) {
             try {
@@ -89,9 +118,6 @@ final class ReleaseLauncherHook {
                 throw new IOException("Invalid release manifest resource", invalid);
             }
         }
-        if ((!stageExt.isDirectory() && !stageExt.mkdirs()) ||
-            (!stageInt.isDirectory() && !stageInt.mkdirs())) throw new IOException("Cannot create staging roots");
-        ChainReleaseImport.stageAuthorized(base, audio, stageExt, stageInt, resources);
-        return true;
+        return resources;
     }
 }

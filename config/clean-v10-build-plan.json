@@ -1,5 +1,5 @@
 {
-  "status": "CLEAN_V10_BUILD_IN_PROGRESS",
+  "status": "CLEAN_V10_SIGNED_APK_READY",
   "source": "input.apk",
   "source_sha256": "7b52de8675c871bf80112f3d3e5dd2e3ef2e5fa0caa9a33917265f420655698e",
   "allowed_changes": [
@@ -25,8 +25,28 @@
   "assembly": {
     "workflow": ".github/workflows/assemble-clean-v10.yml",
     "run_id": 50604532321,
-    "job_id": 156146774156
+    "job_id": 156146774156,
+    "conclusion": "success",
+    "artifact_id": 17356533846,
+    "dex_sha256": "e65527c37796c8fafc0576ab796dc0f50b20cf29c2fbd4a0b1537c96c4877d59"
   },
-  "apk_created": false,
-  "device_test": false
+  "apk_created": true,
+  "device_test": false,
+  "apk": {
+    "name": "Hiep-Khach-Giang-Ho-V1.0-CLEAN.apk",
+    "bytes": 133700085,
+    "sha256": "dc2eb48e4833d9146708ff829c40a234916e68d4d66471c1c68669af21ce8a4a",
+    "signature_v2": true,
+    "signature_v3": true,
+    "same_signer_as_R6": true,
+    "signer_cert_sha256": "03102242a60b2e99c3712673c3c7c85a5f187b5ce41b5447ef94c62b5b1db440",
+    "changed_non_signature_entries": 17,
+    "unchanged_entries": 104,
+    "zip_crc": "PASS",
+    "direct_alignment_check": "PASS",
+    "python_original": "byte-identical",
+    "script_original": "byte-identical",
+    "protected_runtime_original": "byte-identical",
+    "device_test": false
+  }
 }

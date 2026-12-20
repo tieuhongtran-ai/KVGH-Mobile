@@ -1,0 +1,40 @@
+name: Compile independent V resource menu (no APK)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/resource-menu-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile Android menu without game modification
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          platform="$(find "$sdk/platforms" -mindepth 2 -maxdepth 2 -name android.jar | sort -V | tail -1)"
+          bt="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          out="$RUNNER_TEMP/hkgh-menu"
+          mkdir -p "$out/classes" "$out/dex"
+          javac --release 8 -encoding UTF-8 -cp "$platform" -d "$out/classes" mods/resource-menu/ResourceMenuOverlay.java
+          jar cf "$out/menu.jar" -C "$out/classes" .
+          "$bt/d8" --min-api 24 --lib "$platform" --output "$out/dex" "$out/menu.jar"
+          test -s "$out/dex/classes.dex"
+          echo "PASS standalone V menu Java and DEX compilation; no integration or game build"
+      - name: Check resource service is explicitly required and no old mods included
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('mods/resource-menu/ResourceMenuOverlay.java').read_text()
+          for token in ['bubble.setText("V")','dp(38),dp(38)','setOpen(false)','clampBubble()','positionPanel()','100_000_000L','if(busy||!available())','service!=null&&service.available()','b.setEnabled(enabled)','service.grant(currencies.clone(),AMOUNT)']:
+              assert token in s,token
+          for forbidden in ['PoemOverlay','TestLogOverlay','android.permission.SYSTEM_ALERT_WINDOW','SQLiteDatabase','java.net.Socket','Runtime.getRuntime()']:
+              assert forbidden not in s,forbidden
+          print('PASS V bubble, collapse, position clamp, explicit offline-service dependency; static contract only')
+          PY

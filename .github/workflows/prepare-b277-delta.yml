@@ -1,0 +1,84 @@
+name: Prepare verified B277 resource supplement
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/prepare-b277-delta.yml']
+permissions:
+  contents: write
+jobs:
+  supplement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned official manifest and resource pack
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/b277"
+          mkdir -p "$work"
+          cd "$work"
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 73707 'https://github.com/chipop-code/kvgh-android-releases/releases/download/mobile-chain/kvgh_chain_b277.json' -o manifest.json
+          echo '0c567c8d4a9e457dd7e55a6fea94b4596cf2b789e00162ec3c4642a7f540f61a  manifest.json' | sha256sum -c -
+          curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 600 --max-filesize 635341217 'https://github.com/chipop-code/kvgh-android-releases/releases/download/mobile-chain/kvgh_chain_09_b277.bin' -o pack.bin
+          echo '4b5aa7561c49790df73ea406dc965f4eb320575ce7db5710fb8063a8e17c41dc  pack.bin' | sha256sum -c -
+      - name: Package the exact 99 changed or new resources
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,json,hashlib,re,zipfile
+          from pathlib import Path
+          w=Path(os.environ['RUNNER_TEMP'])/'b277'
+          m=json.loads((w/'manifest.json').read_text())
+          assert m['build']==277 and m['min_apk']==273
+          old={}
+          for line in Path('config/full-staging-manifest.tsv').read_text().splitlines():
+              p,n,h=line.split('\t');old[p]=(int(n),h)
+          current={p:(n,h,l['id'],o) for l in m['links'] for p,o,n,h in l['files']}
+          d={p:v for p,v in current.items() if p not in old or old[p]!=v[:2]}
+          assert len(old)==523 and len(current)==616 and len(d)==99 and sum(v[0] for v in d.values())==635329111
+          assert all(v[2]=='b277-9' for v in d.values())
+          assert sum(p.startswith('audio/') for p in d)==82
+          out=w/'KVGH-b277-supplement.zip'
+          with (w/'pack.bin').open('rb') as inp,zipfile.ZipFile(out,'x',compression=zipfile.ZIP_STORED) as z:
+              for p,(n,h,_,o) in sorted(d.items()):
+                  assert re.fullmatch(r'patch/[A-Za-z0-9_-]+\.bdd|audio/[A-Za-z0-9_. -]+\.(ogg|wav)',p) and '..' not in p
+                  assert p!='patch/script.bdd' and o>=0 and n>0 and o+n<=635341217
+                  inp.seek(o)
+                  digest=hashlib.sha256()
+                  with z.open('files/'+p,'w') as f:
+                      left=n
+                      while left:
+                          data=inp.read(min(left,1048576));assert data
+                          digest.update(data);f.write(data);left-=len(data)
+                  assert digest.hexdigest()==h,p
+          with zipfile.ZipFile(out) as z:
+              assert set(z.namelist())=={'files/'+p for p in d}
+              for p,(n,h,_,o) in d.items():
+                  with z.open('files/'+p) as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h,p
+                  assert z.getinfo('files/'+p).file_size==n
+          with out.open('rb') as f: sha=hashlib.file_digest(f,'sha256').hexdigest()
+          (w/'result.json').write_text(json.dumps({'bytes':out.stat().st_size,'sha256':sha,'count':99,'audio':82,'patch':17,'build':277}))
+          print('VERIFIED_DELTA '+(w/'result.json').read_text(),flush=True)
+          PY
+      - name: Upload verified supplemental asset to existing user DATA release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/b277"
+          gh release upload data-v1.1 "$work/KVGH-b277-supplement.zip" --repo "$GITHUB_REPOSITORY"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-v1.1" > "$work/release.json"
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          w=Path(os.environ['RUNNER_TEMP'])/'b277'
+          r=json.loads((w/'result.json').read_text())
+          a=[a for a in json.loads((w/'release.json').read_text())['assets'] if a['name']=='KVGH-b277-supplement.zip']
+          assert len(a)==1 and a[0]['state']=='uploaded' and a[0]['size']==r['bytes'] and a[0]['digest']=='sha256:'+r['sha256']
+          print('DELTA_RELEASE '+json.dumps({k:a[0][k] for k in ['id','name','size','digest','browser_download_url']}))
+          PY
+      - name: Clean temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/b277"

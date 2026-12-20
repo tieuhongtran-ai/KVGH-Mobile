@@ -1,0 +1,37 @@
+{
+  "status": "R6_DEVICE_DATA_PASS_PYTHON_RUNTIME_MISMATCH",
+  "device_report": {
+    "data_events": [
+      "BEGIN",
+      "BASE_OK",
+      "AUDIO_OK",
+      "DELTA_REQUIRED",
+      "DELTA_OK",
+      "STAGE_OK",
+      "COMMIT_OK",
+      "COMMIT_OK"
+    ],
+    "python_events": "NO_EVENTS",
+    "python_boot_failed": false,
+    "protected_runtime_script_present": true,
+    "balances_observed": "gold 0; bound gold 50000; copper 1000500000 after NPC reward; no confirmation of MOD03 starter grant"
+  },
+  "verified_local_apk": {
+    "python_zip_sha256": "a8c62ffe41d4db84312efc90f466b75e2462a1999a755e6a2277afffbe008c83",
+    "database_sha256": "62b59894ba1d14e73d7673b2915ab1e72cfa529e9bf7cb10bada7a69878ccd4f",
+    "boot_sha256": "7f96b999d98e1b1f1250964b154f044bb6a33ceaa88d4b67a0fabc983c10bb5b",
+    "starter_code_present": true
+  },
+  "device_installed": {
+    "database_sha256": "7a4ed64591b8a3b1bbca80fad2fb3cad39962f4eaaddf8986d1306eb48c72ddf",
+    "boot_sha256": "a8de6da8c01aab0780695dc284ac59ea552f7864a4534272d37fe3574a9a3070"
+  },
+  "static_findings": [
+    "Original LaunchFlow.prepare retains independent code-update handling in addition to the modified resource-download method",
+    "Original LaunchFlow.apply retains separate code transfer; ChainStore.commit handles code and data",
+    "Device file hashes establish mismatch but do not identify exact installed code version or prove the precise writer; original input.apk Python hashes differ from both"
+  ],
+  "next": "Use supported developer-provided offline build/configuration or authorized mod/export/update workflow to retain the intended Python code; verify runtime provenance and new-character grant before further packaging. Preserve authentication, entitlement and update integrity.",
+  "apk_built": false,
+  "data_changed": false
+}

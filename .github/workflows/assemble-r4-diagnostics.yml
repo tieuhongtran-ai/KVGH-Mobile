@@ -1,0 +1,164 @@
+name: Assemble R4 diagnostic-only test DEX
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/assemble-r4-diagnostics.yml'
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare complete original 280-class Smali set
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/kvgh-dex"
+          mkdir -p "$work"/{original,merged,stubs,new-classes,adapter,adapter-smali,out,roundtrip-stock,roundtrip-mod}
+          base64 -d tests/mod02/fixtures/original-dex-smali.zip.b64 > "$work/original.zip"
+          echo "84ff09d30136cb56fa004ea737e0e2c1da4bdb9bd0d3475860ecbbb1bb7317a3  $work/original.zip" | sha256sum -c -
+          unzip -q "$work/original.zip" -d "$work/original"
+          test "$(find "$work/original" -name '*.smali' | wc -l)" -eq 280
+          cp -a "$work/original/." "$work/merged/"
+          p=com/chipop/kiemvongoffline/LaunchFlow.smali
+          python tools/prepare_launcher_smali.py "$work/original/$p" "$work/LaunchFlow.patched.smali"
+          cp "$work/LaunchFlow.patched.smali" "$work/merged/$p"
+          u=com/unity3d/player/UnityPlayerActivity.smali
+          python tools/prepare_test_log_activity.py "$work/original/$u" "$work/UnityPlayerActivity.patched.smali"
+          cp "$work/UnityPlayerActivity.patched.smali" "$work/merged/$u"
+          m=com/chipop/kiemvongoffline/MainActivity.smali
+          python tools/prepare_test_log_activity.py "$work/original/$m" "$work/MainActivity.patched.smali" --main
+          cp "$work/MainActivity.patched.smali" "$work/merged/$m"
+          echo "WORK=$work" >> "$GITHUB_ENV"
+      - name: Compile import module against stock-shaped schema without bundling fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          bt="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          platform="$(find "$sdk/platforms" -mindepth 2 -maxdepth 2 -name android.jar | sort -V | tail -1)"
+          javac --release 8 -d "$WORK/stubs" tests/mod02/fixtures/ChainManifest.java
+          jar cf "$WORK/stubs.jar" -C "$WORK/stubs" .
+          javac --release 8 -cp "$WORK/stubs:$platform" -d "$WORK/new-classes" mods/mod02/ReleaseZipSource.java mods/mod02/ChainReleaseImport.java mods/mod02/ReleaseLauncherHook.java mods/test/TestLogOverlay.java
+          jar cf "$WORK/adapter.jar" -C "$WORK/new-classes" .
+          "$bt/d8" --min-api 24 --lib "$platform" --classpath "$WORK/stubs.jar" --output "$WORK/adapter" "$WORK/adapter.jar"
+          test -s "$WORK/adapter/classes.dex"
+          javac --release 8 -cp "$WORK/stubs:$WORK/new-classes" -d "$WORK/new-classes" tests/mod02/LauncherFallbackTest.java
+          java -cp "$WORK/stubs:$WORK/new-classes" com.chipop.kiemvongoffline.LauncherFallbackTest
+      - name: Resolve pinned assembler and assemble original and modified DEX
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3; do
+            if mvn -B -q -f tools/dex-assembly-pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.6.1:copy-dependencies "-DoutputDirectory=$WORK/deps"; then ok=1; break; fi
+            sleep 5
+          done
+          test "$ok" -eq 1
+          cp="$WORK/deps/*"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/adapter-smali" "$WORK/adapter/classes.dex"
+          python - <<'PY'
+          from pathlib import Path
+          import os, shutil
+          w = Path(os.environ["WORK"])
+          a = w/"adapter-smali"
+          merged = w/"merged"
+          files = list(a.rglob("*.smali"))
+          assert files, "No added classes"
+          for src in files:
+              rel = src.relative_to(a)
+              assert str(rel).startswith("com/chipop/kiemvongoffline/"), rel
+              assert rel.name.startswith(("ReleaseZipSource", "ChainReleaseImport", "ReleaseLauncherHook","TestLogOverlay")), rel
+              dst = merged/rel
+              assert not dst.exists(), rel
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(src,dst)
+          print("Added classes:", len(files))
+          PY
+          java -cp "$cp" org.jf.smali.Main assemble --api 24 -o "$WORK/original-reassembled.dex" "$WORK/original"
+          java -cp "$cp" org.jf.smali.Main assemble --api 24 -o "$WORK/out/classes.dex" "$WORK/merged"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/roundtrip-stock" "$WORK/original-reassembled.dex"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/roundtrip-mod" "$WORK/out/classes.dex"
+      - name: Verify assembled bytecode preserves every unrelated original class and method
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import os, hashlib, json, struct, re
+          w=Path(os.environ["WORK"])
+          stock=w/"roundtrip-stock"
+          mod=w/"roundtrip-mod"
+          old={p.relative_to(stock):p for p in stock.rglob("*.smali")}
+          new={p.relative_to(mod):p for p in mod.rglob("*.smali")}
+          target=Path("com/chipop/kiemvongoffline/LaunchFlow.smali")
+          unity=Path("com/unity3d/player/UnityPlayerActivity.smali")
+          main=Path("com/chipop/kiemvongoffline/MainActivity.smali")
+          assert len(old)==280 and set(old)<=set(new), "Original classes missing"
+          for rel in old:
+              if rel not in (target,unity,main):
+                  assert old[rel].read_bytes()==new[rel].read_bytes(), "Unrelated class changed: "+str(rel)
+          def split_methods(text):
+              pattern=r"(?ms)^\.method [^\n]+\n.*?^\.end method\n?"
+              methods={m.group(0).splitlines()[0]:m.group(0) for m in re.finditer(pattern,text)}
+              return re.sub(pattern,"",text),methods
+          before=old[target].read_text()
+          after=new[target].read_text()
+          head_a,methods_a=split_methods(before)
+          head_b,methods_b=split_methods(after)
+          assert head_a==head_b and methods_a.keys()==methods_b.keys()
+          changed=[k for k in methods_a if methods_a[k]!=methods_b[k]]
+          assert len(changed)==2, changed
+          download=next(k for k in changed if " download(" in k)
+          commit=next(k for k in changed if " commit(" in k)
+          assert "ReleaseLauncherHook;->stageAutomatically(" in methods_b[download]
+          assert "ChainDownloader;->fetch(" in methods_a[download]
+          assert "ChainDownloader;->fetch(" not in methods_b[download], "Legacy transfer remains"
+          assert "List;->isEmpty()" in methods_b[download]
+          assert "LaunchFlow$Env;->metered()Z" in methods_b[download]
+          assert "LaunchFlow;->await(" in methods_b[download]
+          assert "ChainStore;->commit(" in methods_b[commit]
+          assert "ChainStore;->cleanStage(" in methods_b[commit]
+          assert methods_b[commit].index("ChainStore;->commit(")<methods_b[commit].index("ReleaseLauncherHook;->cleanupAfterCommit(")
+          print("PASS automatic release-only transfer, stock metered consent, post-commit cleanup")
+          u_head_a,u_methods_a=split_methods(old[unity].read_text())
+          u_head_b,u_methods_b=split_methods(new[unity].read_text())
+          assert u_head_a==u_head_b and u_methods_a.keys()==u_methods_b.keys()
+          u_changed=[k for k in u_methods_a if u_methods_a[k]!=u_methods_b[k]]
+          assert len(u_changed)==1 and " onCreate(" in u_changed[0],u_changed
+          u_method=u_methods_b[u_changed[0]]
+          assert "UnityPlayerActivity;->setContentView(" in u_method
+          assert "UnityPlayer;->requestFocus()" in u_method
+          assert u_method.index("UnityPlayer;->requestFocus()")<u_method.index("TestLogOverlay;->install(")
+          m_head_a,m_methods_a=split_methods(old[main].read_text())
+          m_head_b,m_methods_b=split_methods(new[main].read_text())
+          assert m_head_a==m_head_b and m_methods_a.keys()==m_methods_b.keys()
+          m_changed=[k for k in m_methods_a if m_methods_a[k]!=m_methods_b[k]]
+          assert len(m_changed)==1 and " enterGameAuthenticated(" in m_changed[0],m_changed
+          assert "TestLogOverlay;->install(" in m_methods_b[m_changed[0]]
+          assert not any("PoemOverlay" in str(p) for p in new)
+          print("PASS only diagnostic button added; no poem overlay; original startup preserved")
+          added=sorted(str(p) for p in set(new)-set(old))
+          assert added and all(Path(p).name.startswith(("ReleaseZipSource","ChainReleaseImport","ReleaseLauncherHook","TestLogOverlay")) for p in added), added
+          dex=(w/"out/classes.dex").read_bytes()
+          assert dex[:4]==b"dex\n" and struct.unpack_from("<I",dex,96)[0]==len(new)
+          result={"status":"DEX_ASSEMBLY_PASS","original_classes":len(old),"unchanged_original_classes":277,"changed_original_classes":3,"changed_methods":changed+u_changed+m_changed,"added_classes":added,"dex_bytes":len(dex),"dex_sha256":hashlib.sha256(dex).hexdigest(),"scope":"assembled full DEX, not APK; comparison to reassembled stock recovery, no device verification or protected resource changes"}
+          (w/"out/dex-assembly.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result,indent=2))
+          print("PASS full DEX assembly; all unrelated original classes and methods preserved")
+          PY
+      - name: Retain only the assembled DEX and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: HKGH-r4-test-dex
+          path: ${{ runner.temp }}/kvgh-dex/out/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Clean temporary assembly inputs
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/kvgh-dex"

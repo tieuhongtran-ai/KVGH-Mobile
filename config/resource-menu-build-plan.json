@@ -1,5 +1,5 @@
 {
-  "status": "RESOURCE_MENU_SCOPE_APPROVED_UI_SOURCE_CREATED_BACKEND_PENDING",
+  "status": "V_MENU_COMPILE_PASS_GAME_RESOURCE_SERVICE_NOT_CONNECTED",
   "base": "input.apk with R6 verified resource transport and branding",
   "keep": {
     "name": "Hiệp Khách Giang Hồ",
@@ -16,9 +16,9 @@
   ],
   "resource_menu": {
     "source": "mods/resource-menu/ResourceMenuOverlay.java",
-    "commit": "74956624322fcdd5e6a5cebdc071d3cdc3189bc5",
-    "bubble": "38dp circular draggable M, top-right default",
-    "panel": "collapsed by default; tap to open, hide to bubble",
+    "commit": "7ed1df40606c50cdc5f1292d0222603541349617",
+    "bubble": "38dp circular draggable V, top-right default",
+    "panel": "collapsed by default; tap to open, hide to bubble; follows dragged position within viewport",
     "actions": [
       "GOLD",
       "GOLD_BOUND",
@@ -28,8 +28,22 @@
     ],
     "amount": 100000000,
     "backend": "Authorized offline resource service not connected; actions disabled without available service",
-    "compiled": false,
-    "device_test": false
+    "compiled": true,
+    "device_test": false,
+    "preflight": {
+      "run_id": 50602979760,
+      "job_id": 156141889258,
+      "status": "success",
+      "scope": "Android Java and DEX compilation plus static interface checks only; no APK integration or device test"
+    },
+    "backend_discovery": {
+      "source": "Original input.apk assets/kvgh_py_env.zip",
+      "sha256": "1e65b7503b1de83fa5862cdc4a16811be0972f8fd175d4e4a1fc3ed88307ac75",
+      "python_modules_scanned": 127,
+      "method": "AST scan for explicitly named offline mod/plugin/resource service and currency grant interfaces",
+      "result": "No documented supported resource service identified by scan; internal server balance methods are not a public API",
+      "device_service_connected": false
+    }
   },
   "notes": [
     "Existing release assets and R6 checkpoint kept; unselected MOD01 entry in DATA is not staged by stock manifest. No large ZIP rewrite necessary.",

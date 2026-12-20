@@ -1,0 +1,40 @@
+{
+  "status": "R6_EMBEDDED_PYTHON_INTACT_SUPPORTED_RUNTIME_OVERRIDE_NOT_IDENTIFIED",
+  "local_checks": {
+    "apk": "Hiep-Khach-Giang-Ho-R6-TEST.apk",
+    "embedded_build": 273,
+    "embedded_version": "1.0.16",
+    "python_zip_sha256": "a8c62ffe41d4db84312efc90f466b75e2462a1999a755e6a2277afffbe008c83",
+    "embedded_file_hash_prefixes": {
+      "database": "62b59894ba1d",
+      "mobile_server_boot": "7f96b999d98e"
+    },
+    "compared_local_apks": 6,
+    "device_hash_matches_any_compared_payload": false,
+    "server_python_modules": 128,
+    "starter_config_scan": "No matching starter/initial balance environment or settings getters found; not proof no supported extension exists"
+  },
+  "launcher_static": {
+    "prepare_calls": [
+      "installApp",
+      "updateCodeOnly",
+      "reapplyCode",
+      "askUpdate",
+      "apply"
+    ],
+    "updateCodeOnly_calls": "apply",
+    "reapplyCode_calls": "ChainStore.commit with currentCode",
+    "apply_retains_independent_stock_ChainDownloader_fetch": true,
+    "scope": "Read-only inspection of original Smali fixture; no protected loader changes"
+  },
+  "official_public_ota_metadata": {
+    "path": "patches/mobile/latest_mobile.json",
+    "build": 282,
+    "version": "1.0.17",
+    "scope": "Current public metadata only; not proof of installed device build"
+  },
+  "conclusion": "Existing local starter test remains valid; device runs different files. No supported configuration or developer mod/update path identified in inspected inputs. Exact on-device writer/build still unverified.",
+  "next": "Obtain supported offline mod-enabled build/source or documented extension configuration. Retain R6 DATA and avoid a speculative R7.",
+  "apk_built": false,
+  "data_changed": false
+}

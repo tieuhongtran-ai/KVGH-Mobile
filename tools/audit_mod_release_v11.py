@@ -27,6 +27,7 @@ def verify_file(path, spec):
 def inventory(path, is_base):
     found = {}
     names = set()
+    script_candidates = []
     with zipfile.ZipFile(path) as z:
         for e in z.infolist():
             if e.is_dir():
@@ -40,12 +41,25 @@ def inventory(path, is_base):
             assert n not in names, "Duplicate ZIP path: " + n
             names.add(n)
             leaf = PurePosixPath(n).name.lower()
+            if is_base and ("script" in leaf or e.file_size == mod["bytes"]):
+                # Only print paths and checksums, never script contents.
+                if e.file_size <= 16 * 1024 * 1024:
+                    with z.open(e) as f:
+                        candidate_sha = hashlib.file_digest(f, "sha256").hexdigest()
+                else:
+                    candidate_sha = "NOT_HASHED_OVERSIZE"
+                script_candidates.append({"zip_path":e.filename,"normalized_path":n,
+                    "bytes":e.file_size,"sha256":candidate_sha,
+                    "exact_mod":candidate_sha == mod["sha256"] and e.file_size == mod["bytes"]})
             if is_base and (leaf.startswith("script.bdd") or leaf == "script_locked.kvgh"):
                 assert n == "patch/script.bdd", "Unexpected extra script version: " + n
             if n in manifest:
                 with z.open(e) as f:
                     found[n] = (e.file_size, hashlib.file_digest(f, "sha256").hexdigest())
                 assert found[n] == manifest[n], "Resource digest mismatch: " + n
+    if is_base:
+        print("SCRIPT_CANDIDATES " + json.dumps(script_candidates, ensure_ascii=False), flush=True)
+        print("PATCH_BDD_PATHS " + json.dumps(sorted(n for n in names if n.lower().endswith(".bdd")), ensure_ascii=False), flush=True)
     return found
 
 base, supplement = map(Path, sys.argv[1:])

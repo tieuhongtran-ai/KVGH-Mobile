@@ -39,6 +39,25 @@ jobs:
           javac --release 8 -d "$out" tests/mod02/fixtures/ChainManifest.java mods/mod02/ReleaseZipSource.java mods/mod02/ChainReleaseImport.java mods/mod02/ReleaseLauncherHook.java tests/mod02/LauncherFallbackTest.java
           java -cp "$out" com.chipop.kiemvongoffline.LauncherFallbackTest
           echo 'Transport source regression only; actual game MOD01 loading not established.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify metered consent and launcher hook against pinned stock fixture
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v11-source"
+          python tools/prepare_launcher_smali.py tests/mod02/fixtures/smali/LaunchFlow.smali "$out/LaunchFlow.patched.smali"
+          python - "$out/LaunchFlow.patched.smali" <<'PY'
+          import json, sys
+          from pathlib import Path
+          c=json.loads(Path("config/data-release.json").read_text())
+          s=Path(sys.argv[1]).read_text()
+          assert f'const-wide v3, {c["bytes"]+c["audio_supplement"]["bytes"]:#x}' in s
+          start=s.index(".method private download(")
+          method=s[start:s.index(".end method",start)]
+          assert "ReleaseLauncherHook;->stageAutomatically(" in method
+          assert "ChainDownloader;->fetch(" not in method
+          assert "LaunchFlow$Env;->metered()Z" in method
+          assert "LaunchFlow;->await(" in method
+          print("PASS correct download budget; release-only transport and original consent")
+          PY
       - name: Clean
         if: always()
         run: rm -rf -- "$RUNNER_TEMP/v11-source"

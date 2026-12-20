@@ -74,6 +74,7 @@ jobs:
           import json, os
           with open("unity-audit-output/report.json") as f: r=json.load(f)
           assert r["smoke"]=="PASS"
+          assert r["androidExport"]=="PASS"
           assert r["modBundle"]==("PASS" if os.environ.get("BDD_URL") else "NOT_PROVIDED")
           PY
           else
@@ -82,4 +83,4 @@ jobs:
           fi
       - name: Remove temporary input and outputs
         if: always()
-        run: rm -rf unity-audit/AuditInput unity-audit/Temp unity-audit-output
+        run: sudo rm -rf -- unity-audit/AuditInput unity-audit/Temp unity-audit-output

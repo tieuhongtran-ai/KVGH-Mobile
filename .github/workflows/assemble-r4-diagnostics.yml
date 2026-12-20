@@ -1,4 +1,4 @@
-name: Assemble R5 test DEX with verified DATA V1.1
+name: Assemble R6 test DEX with verified B277 DATA supplement
 on:
   workflow_dispatch:
   push:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   assemble:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +50,24 @@ jobs:
           test -s "$WORK/adapter/classes.dex"
           javac --release 8 -cp "$WORK/stubs:$WORK/new-classes" -d "$WORK/new-classes" tests/mod02/LauncherFallbackTest.java
           java -cp "$WORK/stubs:$WORK/new-classes" com.chipop.kiemvongoffline.LauncherFallbackTest
+      - name: Verify actual B277 full automatic resource staging
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 73707 'https://github.com/chipop-code/kvgh-android-releases/releases/download/mobile-chain/kvgh_chain_b277.json' -o "$WORK/b277.json"
+          echo "0c567c8d4a9e457dd7e55a6fea94b4596cf2b789e00162ec3c4642a7f540f61a  $WORK/b277.json" | sha256sum -c -
+          python - <<'PY'
+          from pathlib import Path
+          import os,json
+          w=Path(os.environ['WORK'])
+          j=json.loads((w/'b277.json').read_text())
+          d={p:(n,h) for l in j['links'] for p,o,n,h in l['files']}
+          assert len(d)==616
+          (w/'b277.tsv').write_text(''.join(f'{p}\t{n}\t{h}\n' for p,(n,h) in sorted(d.items())))
+          PY
+          javac --release 8 -cp "$WORK/stubs:$WORK/new-classes" -d "$WORK/new-classes" tests/mod02/B277ReleaseTest.java
+          java -cp "$WORK/stubs:$WORK/new-classes" com.chipop.kiemvongoffline.B277ReleaseTest "$WORK/b277.tsv" "$WORK/b277-test"
+          rm -rf "$WORK/b277-test"
       - name: Resolve pinned assembler and assemble original and modified DEX
         shell: bash
         run: |
@@ -155,7 +173,7 @@ jobs:
       - name: Retain only the assembled DEX and verification report
         uses: actions/upload-artifact@v4
         with:
-          name: HKGH-r5-test-dex
+          name: HKGH-r6-test-dex
           path: ${{ runner.temp }}/kvgh-dex/out/
           retention-days: 1
           if-no-files-found: error

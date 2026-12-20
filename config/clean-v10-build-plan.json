@@ -1,0 +1,32 @@
+{
+  "status": "CLEAN_V10_BUILD_IN_PROGRESS",
+  "source": "input.apk",
+  "source_sha256": "7b52de8675c871bf80112f3d3e5dd2e3ef2e5fa0caa9a33917265f420655698e",
+  "allowed_changes": [
+    "App name Hiệp Khách Giang Hồ and existing icon: resources.arsc and 15 PNG files",
+    "GitHub Release V1.0 DATA transport with original stock SHA-256 manifest, audio supplement and B277 supplement as required",
+    "Test re-signing with existing R6 signing identity; no original signing key"
+  ],
+  "excluded": [
+    "MOD01 poem or offer edits",
+    "MOD03 resource grants",
+    "Copy log",
+    "Resource menu V",
+    "Python payload edits",
+    "Runtime script modifications",
+    "Authentication or entitlement changes"
+  ],
+  "data": {
+    "release": "data-v1.0",
+    "base_asset_id": 905353238,
+    "audio_asset_id": 905865947,
+    "official_delta_asset_id": 909816765
+  },
+  "assembly": {
+    "workflow": ".github/workflows/assemble-clean-v10.yml",
+    "run_id": 50604532321,
+    "job_id": 156146774156
+  },
+  "apk_created": false,
+  "device_test": false
+}

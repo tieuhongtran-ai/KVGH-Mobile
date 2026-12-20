@@ -39,26 +39,80 @@ final class ChainReleaseImport {
     }
     static int stageAuthorized(File base, File supplement, File external, File internal,
                                Collection<Resource> resources) throws IOException {
+        return stageAuthorized(base, supplement, null, external, internal, resources);
+    }
+    static int stageAuthorized(File base, File supplement, File delta, File external, File internal,
+                               Collection<Resource> resources) throws IOException {
         ReleaseZipSource.verifyArchive(base);
         ReleaseZipSource.verifySupplement(supplement);
-        return stageVerified(base, supplement, external, internal, resources);
+        if (delta != null) ReleaseZipSource.verifyDelta(delta);
+        return stageVerified(base, supplement, delta, external, internal, resources);
     }
     /** Only for archives already verified by the caller (and isolated tests). */
     static int stageVerified(File base, File supplement, File external, File internal,
                              Collection<Resource> resources) throws IOException {
-        if (!external.isDirectory() || !internal.isDirectory()) throw new IOException("Staging roots missing");
-        Map<String,Resource> wanted = new TreeMap<>();
+        return stageVerified(base, supplement, null, external, internal, resources);
+    }
+    private static Map<String,Resource> wanted(Collection<Resource> resources) throws IOException {
+        Map<String,Resource> result = new TreeMap<>();
         for (Resource r : resources)
-            if (wanted.put(r.path, r) != null) throw new IOException("Duplicate manifest resource");
+            if (result.put(r.path, r) != null) throw new IOException("Duplicate manifest resource");
+        return result;
+    }
+    /** B273 and B277 use distinct sizes for all six replaced files. Unknown files are
+     * rejected by the selected archive's exact manifest digest check. */
+    static boolean needsDelta(File base, File supplement, Collection<Resource> resources) throws IOException {
+        Map<String,Resource> wanted = wanted(resources);
         try (ZipFile b = new ZipFile(base); ZipFile a = new ZipFile(supplement)) {
             Map<String,ZipEntry> bp = index(b, wanted, "patch/");
             Map<String,ZipEntry> ap = index(a, wanted, "audio/");
+            for (Resource r : wanted.values()) {
+                ZipEntry e = (r.path.startsWith("patch/") ? bp : ap).get(r.path);
+                if (e == null || e.getSize() != r.size) return true;
+            }
+            return false;
+        }
+    }
+    private static boolean exactEntry(ZipFile zip, ZipEntry e, Resource r) throws IOException {
+        if (e == null || e.getSize() != r.size) return false;
+        MessageDigest d = digest();
+        try (InputStream in = zip.getInputStream(e)) {
+            byte[] b = new byte[131072];
+            for (int n; (n = in.read(b)) != -1;) d.update(b,0,n);
+        }
+        return r.sha.equals(hex(d.digest()));
+    }
+    static int stageVerified(File base, File supplement, File delta, File external, File internal,
+                             Collection<Resource> resources) throws IOException {
+        if (!external.isDirectory() || !internal.isDirectory()) throw new IOException("Staging roots missing");
+        Map<String,Resource> wanted = wanted(resources);
+        try (ZipFile b = new ZipFile(base); ZipFile a = new ZipFile(supplement);
+             ZipFile d = delta == null ? null : new ZipFile(delta)) {
+            Map<String,ZipEntry> bp = index(b, wanted, "patch/");
+            Map<String,ZipEntry> ap = index(a, wanted, "audio/");
+            Map<String,ZipEntry> dp = d == null ? Collections.<String,ZipEntry>emptyMap() : index(d,wanted,"");
+            // Preflight all required paths before writing any staging file.
+            Map<String,ZipFile> sources = new HashMap<>();
+            Map<String,ZipEntry> selected = new HashMap<>();
+            for (Resource r : wanted.values()) {
+                boolean patch = r.path.startsWith("patch/");
+                ZipFile src = patch ? b : a;
+                ZipEntry entry = (patch ? bp : ap).get(r.path);
+                ZipEntry update = dp.get(r.path);
+                boolean oldSize = entry != null && entry.getSize() == r.size;
+                boolean newSize = update != null && update.getSize() == r.size;
+                if (newSize && (!oldSize || exactEntry(d,update,r))) {
+                    src = d; entry = update;
+                } else if (!oldSize) {
+                    throw new IOException("Missing or incorrect resource size: " + r.path);
+                }
+                sources.put(r.path,src);
+                selected.put(r.path,entry);
+            }
             int count = 0;
             for (Resource r : wanted.values()) {
                 boolean patch = r.path.startsWith("patch/");
-                ZipEntry entry = (patch ? bp : ap).get(r.path);
-                if (entry == null || entry.getSize() != r.size)
-                    throw new IOException("Missing or incorrect resource size: " + r.path);
+                ZipEntry entry = selected.get(r.path);
                 File root = patch ? external : internal;
                 File dest = new File(root, r.path + "." + r.sha.substring(0, 16));
                 if (!dest.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator))
@@ -71,7 +125,7 @@ final class ChainReleaseImport {
                 try {
                     MessageDigest d = digest();
                     long size = 0;
-                    try (InputStream in = (patch ? b : a).getInputStream(entry);
+                    try (InputStream in = sources.get(r.path).getInputStream(entry);
                          FileOutputStream out = new FileOutputStream(tmp)) {
                         byte[] buf = new byte[131072];
                         for (int n; (n = in.read(buf)) != -1;) {

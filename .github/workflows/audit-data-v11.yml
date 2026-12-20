@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/audit-data-v11.yml'
       - 'tools/audit_mod_release_v11.py'
       - 'config/data-release-v1.1.json'
   workflow_dispatch:
@@ -23,7 +22,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/hkgh-v11"
           base=$(python -c 'import json; print(json.load(open("config/data-release-v1.1.json"))["url"])')
           audio=$(python -c 'import json; print(json.load(open("config/data-release-v1.1.json"))["audio_supplement"]["url"])')
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 600 --max-filesize 1656813295 --output "$RUNNER_TEMP/hkgh-v11/base.zip" "$base"
+          size=$(python -c 'import json; print(json.load(open("config/data-release-v1.1.json"))["bytes"])')
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 600 --max-filesize "$size" --output "$RUNNER_TEMP/hkgh-v11/base.zip" "$base"
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 --max-filesize 37215795 --output "$RUNNER_TEMP/hkgh-v11/audio.zip" "$audio"
       - name: Validate exact mod, original non-mod resources and audio coverage
         run: |

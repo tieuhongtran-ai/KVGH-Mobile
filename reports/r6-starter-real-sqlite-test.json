@@ -1,0 +1,28 @@
+{
+  "status": "LOCAL_CREATE_CHARACTER_PASS_ANDROID_RUNTIME_MISMATCH_UNRESOLVED",
+  "source": "Actual assets/kvgh_py_env.zip extracted from R6 APK",
+  "python_sha256": "a8c62ffe41d4db84312efc90f466b75e2462a1999a755e6a2277afffbe008c83",
+  "test": {
+    "environment": "Isolated local Python process, temporary SQLite database, real bundled gamedata and database modules, no mocked inventory or database, no Android runtime",
+    "profile": "offline",
+    "online_public": false,
+    "developer_mode": false,
+    "account_gm": 0,
+    "character": {
+      "money": 1500000000,
+      "gold": 1500000000,
+      "gold_bind": 1500000000,
+      "khi_van_pts": 1500000000,
+      "gm_level": 0,
+      "vip_level": 0
+    },
+    "result": "PASS"
+  },
+  "launcher_audit": {
+    "optional_update_choice": "CHƠI TRƯỚC is present in stock askUpdate; not all updates are optional",
+    "runtime_mismatch": "Device installed database.py and mobile_server_boot.py hashes differ from embedded R6; exact writer not independently confirmed"
+  },
+  "apk_rebuilt": false,
+  "data_changed": false,
+  "remaining": "Use a supported build or mod/update path that retains the intended local Python payload; verify actual Android creation. No changes to protected code or entitlement."
+}

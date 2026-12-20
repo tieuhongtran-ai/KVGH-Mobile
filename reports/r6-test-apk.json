@@ -1,0 +1,31 @@
+{
+  "status": "SIGNED_R6_TEST_APK",
+  "apk": {
+    "filename": "Hiep-Khach-Giang-Ho-R6-TEST.apk",
+    "bytes": 133726445,
+    "sha256": "efe8b1eb3563cfea88f23c99ec7cd2eff1a915965255f72a8875ef84cf986f81",
+    "v2": true,
+    "v3": true,
+    "test_signer_certificate_sha256": "03102242a60b2e99c3712673c3c7c85a5f187b5ce41b5447ef94c62b5b1db440",
+    "crc": "PASS",
+    "alignment": "Direct ZIP local header check PASS; zipalign executable unavailable due missing libc++.so",
+    "unchanged_r5_entries": 120
+  },
+  "data": {
+    "b277_resources_staged": 616,
+    "run_id": 50598265954,
+    "job_id": 156127159438,
+    "delta_asset": 909593208
+  },
+  "dex": {
+    "artifact": 17355095695,
+    "sha256": "8542d7faf308948eea4ad9b53bec3b84da53e2bbd6c470ca843396d39bc87fec"
+  },
+  "scope": "B277 transport fix only; original script protection, stock manifest/commit and Python R5 payload preserved",
+  "device_test": "NOT_RUN",
+  "limitations": [
+    "New local test signing identity; cannot update R5 in place",
+    "Actual Android commit and gameplay not tested",
+    "Same-size future manifest changes outside known B273/B277 may require another supplement"
+  ]
+}

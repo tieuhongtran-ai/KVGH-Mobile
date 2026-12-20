@@ -35,5 +35,15 @@
     "asset_id": 905353238,
     "sha256": "e03b9c34cf95dd2f6d309c26e6485b6d8e21c7954ea213a87323c59f2ec208b7",
     "role": "backup only; not runtime fallback"
+  },
+  "delta_supplement": {
+    "build": 277,
+    "asset_id": 909593208,
+    "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/KVGH-b277-supplement.zip",
+    "bytes": 635342405,
+    "sha256": "aa2e7ad8a4542375a7143d3e3c270726e5dda786c692e611978b5cd92358a27b",
+    "resource_count": 99,
+    "verified_run": 50597958558,
+    "scope": "official non-script resource additions and replacements; preserve stock manifest checks"
   }
 }

@@ -1,0 +1,63 @@
+name: Unity Linux runtime probe (retry failed check only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unity-linux-runtime-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-assetbundle-audit
+  cancel-in-progress: false
+jobs:
+  linux-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify license settings exist
+        env:
+          HAS_LICENSE: ${{ secrets.UNITY_LICENSE != '' || secrets.UNITY_SERIAL != '' }}
+          HAS_EMAIL: ${{ secrets.UNITY_EMAIL != '' }}
+          HAS_PASSWORD: ${{ secrets.UNITY_PASSWORD != '' }}
+        run: |
+          test "$HAS_LICENSE" = true && test "$HAS_EMAIL" = true && test "$HAS_PASSWORD" = true
+      - name: Build independent Linux probe and fixture
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.62f1
+          projectPath: unity-audit
+          targetPlatform: StandaloneLinux64
+          buildMethod: HkghAudit.LinuxPlayerAudit.Build
+          versioning: None
+          buildsPath: unity-audit-output
+      - name: Read bundle in Linux player, verify exact fixture text
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/unity-audit-output/StandaloneLinux64"
+          test -x "$root/Probe.x86_64"
+          test -s "$root/fixture/audit-fixture"
+          log="$RUNNER_TEMP/hkgh-probe.log"
+          set +e
+          timeout 120s "$root/Probe.x86_64" -batchmode -nographics -logFile "$log" -hkghFixture "$root/fixture/audit-fixture"
+          code=$?
+          set -e
+          if [[ -f "$log" ]]; then
+            grep -E 'HKGH_PLAYER_READ_|could not be loaded|Exception|error while loading' "$log" || true
+          fi
+          test "$code" -eq 0
+          grep -Fq HKGH_PLAYER_READ_PASS "$log"
+          echo 'Linux player loaded synthetic AssetBundle and verified exact TextAsset: PASS' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Android export was already PASS in run 50575000692; not repeated. Actual MOD01 BDD not included.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean all generated test files
+        if: always()
+        run: sudo rm -rf -- unity-audit-output unity-audit/Temp

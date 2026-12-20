@@ -36,9 +36,9 @@ public final class ResourceMenuOverlay {
         activity = a; service = backend;
         root = (FrameLayout)a.findViewById(android.R.id.content);
         bubble = new TextView(a);
-        bubble.setTag(TAG); bubble.setText("M"); bubble.setTextSize(15);
+        bubble.setTag(TAG); bubble.setText("V"); bubble.setTextSize(17);
         bubble.setTypeface(Typeface.DEFAULT, Typeface.BOLD); bubble.setTextColor(0xFFFFE6AD);
-        bubble.setGravity(Gravity.CENTER); bubble.setBackground(shape(0xE6313B2D,0xFFBDA465,40));
+        bubble.setGravity(Gravity.CENTER); bubble.setBackground(shape(0xE6313B2D,0xFFBDA465,19));
         bubble.setContentDescription("Mở menu tài nguyên offline");
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(38),dp(38),Gravity.TOP|Gravity.RIGHT);
         bp.topMargin=dp(24); bp.rightMargin=dp(10);
@@ -48,6 +48,12 @@ public final class ResourceMenuOverlay {
         panel.setBackground(shape(0xF51D2820,0xFFBDA465,12));
         FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(dp(250),FrameLayout.LayoutParams.WRAP_CONTENT,Gravity.TOP|Gravity.RIGHT);
         pp.topMargin=dp(68); pp.rightMargin=dp(10); root.addView(panel,pp);
+        panel.addOnLayoutChangeListener((v,l,t,right,bottom,ol,ot,oright,obottom)->positionPanel());
+        root.addOnLayoutChangeListener((v,l,t,right,bottom,ol,ot,oright,obottom)->{
+            if (right-l != oright-ol || bottom-t != obottom-ot) {
+                clampBubble(); positionPanel();
+            }
+        });
         TextView title=label("HIỆP KHÁCH • MOD",16); title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         panel.addView(title);
         status=label("",11); panel.addView(status);
@@ -72,8 +78,9 @@ public final class ResourceMenuOverlay {
                         float dx=e.getRawX()-x,dy=e.getRawY()-y;
                         if(Math.abs(dx)+Math.abs(dy)>dp(6)) moved=true;
                         if(moved){
-                            v.setX(Math.max(0,Math.min(root.getWidth()-v.getWidth(),downX+dx)));
-                            v.setY(Math.max(0,Math.min(root.getHeight()-v.getHeight(),downY+dy)));
+                            v.setX(downX+dx);
+                            v.setY(downY+dy);
+                            clampBubble();
                             setOpen(false);
                         }
                         return true;
@@ -113,7 +120,19 @@ public final class ResourceMenuOverlay {
     }
     private void setOpen(boolean open){
         panel.setVisibility(open?View.VISIBLE:View.GONE);
-        if(open)refreshButtons();
+        if(open){refreshButtons();panel.post(()->positionPanel());}
+    }
+    private void clampBubble(){
+        bubble.setX(Math.max(0,Math.min(root.getWidth()-bubble.getWidth(),bubble.getX())));
+        bubble.setY(Math.max(0,Math.min(root.getHeight()-bubble.getHeight(),bubble.getY())));
+    }
+    private void positionPanel(){
+        if(panel.getVisibility()!=View.VISIBLE||panel.getWidth()==0||panel.getHeight()==0)return;
+        float x=bubble.getX()+bubble.getWidth()-panel.getWidth();
+        float y=bubble.getY()+bubble.getHeight()+dp(6);
+        if(y+panel.getHeight()>root.getHeight())y=bubble.getY()-panel.getHeight()-dp(6);
+        panel.setX(Math.max(0,Math.min(root.getWidth()-panel.getWidth(),x)));
+        panel.setY(Math.max(0,Math.min(root.getHeight()-panel.getHeight(),y)));
     }
     private void grant(Currency[] currencies){
         if(busy||!available()){refreshButtons();return;}

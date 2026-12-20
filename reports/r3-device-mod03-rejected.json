@@ -1,0 +1,19 @@
+{
+  "status": "MOD03_R3_DEVICE_FAIL",
+  "user_report": "Starter resources not granted",
+  "verified_apk": {
+    "filename": "Hiep-Khach-Giang-Ho-R3-TEST.apk",
+    "python_payload_sha256": "eb940aa1f7137bf8ba5abbf41f2e50e2ebfaa9bfdab37f70102cdae17a4a0343",
+    "starter_patch_present": true,
+    "alone_mode_asset_present": false
+  },
+  "source_findings": {
+    "mobile_boot_sets_player_view": true,
+    "starter_requires_offline_nonpublic_and_dev_or_android_alone": true,
+    "android_alone_mode_derived_from_asset": true,
+    "android_alone_also_used_by_supporter_subsystem": true
+  },
+  "conclusion": "R3 starter predicate excludes this APK's normal Android player configuration, assuming embedded Python was installed and loaded. Device logs still needed to distinguish stale extracted server or existing character.",
+  "next": "Use authorized isolated offline economy configuration independent of supporter/GM/entitlements, verify actual installed Python and new character creation; no release until runtime test.",
+  "apk_created": false
+}

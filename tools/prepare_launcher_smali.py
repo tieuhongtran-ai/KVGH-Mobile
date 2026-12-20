@@ -3,6 +3,7 @@ Does not alter authentication, entitlement, manifest verification, or native gua
 """
 import argparse
 import hashlib
+import json
 from pathlib import Path
 
 EXPECTED = "34a4e0df3d2ca44e4c4f7533bce08da63b98696a41bd2ecba62fd3968504b7c9"
@@ -54,7 +55,13 @@ def prepare(raw):
     remaining = "    invoke-direct {v1, v2}, Lcom/chipop/kiemvongoffline/LaunchFlow;->remaining(Ljava/util/List;)J\n\n    move-result-wide v3\n"
     if prefix.count(remaining) != 1:
         raise ValueError("Unexpected metered consent anchor")
-    prefix = prefix.replace(remaining, "    const-wide v3, 0x64f5f39f\n", 1)
+    cfg = json.loads((Path(__file__).resolve().parents[1] / "config/data-release.json").read_text())
+    if cfg.get("archive_verification", {}).get("conclusion") != "success":
+        raise ValueError("DATA archive has not passed verification")
+    budget = int(cfg["bytes"]) + int(cfg["audio_supplement"]["bytes"])
+    if not 0 < budget < (1 << 63):
+        raise ValueError("Invalid release download size")
+    prefix = prefix.replace(remaining, f"    const-wide v3, {budget:#x}\n", 1)
     prefix = prefix.replace(r"Tho\u00e1t ra gi\u1eefa ch\u1eebng kh\u00f4ng m\u1ea5t ph\u1ea7n \u0111\u00e3 t\u1ea3i.", r"ZIP ch\u01b0a t\u1ea3i xong s\u1ebd c\u1ea7n t\u1ea3i l\u1ea1i.")
     patched = prefix + marker + HOOK + "    return-void\n"
     result = source[:start] + patched + source[end:]

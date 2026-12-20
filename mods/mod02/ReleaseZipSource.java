@@ -56,6 +56,18 @@ final class ReleaseZipSource {
     static void downloadSupplement(File target) throws IOException {
         downloadAsset(SUPPLEMENT_URL, target, new Spec(SUPPLEMENT_SIZE, SUPPLEMENT_SHA));
     }
+    static final String DELTA_URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/KVGH-b277-supplement.zip";
+    static final String DELTA_NAME = "KVGH-b277-supplement.zip";
+    static final long DELTA_SIZE = 635342405L;
+    static final String DELTA_SHA = "aa2e7ad8a4542375a7143d3e3c270726e5dda786c692e611978b5cd92358a27b";
+    static void downloadDelta(File target) throws IOException {
+        downloadAsset(DELTA_URL,target,new Spec(DELTA_SIZE,DELTA_SHA));
+    }
+    static void verifyDelta(File zip) throws IOException {
+        try (InputStream in = new FileInputStream(zip)) {
+            checkedCopy(in,null,new Spec(DELTA_SIZE,DELTA_SHA));
+        }
+    }
     private static void downloadAsset(String url, File target, Spec spec) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(20000);

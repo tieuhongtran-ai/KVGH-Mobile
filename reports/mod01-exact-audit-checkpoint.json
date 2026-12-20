@@ -1,0 +1,47 @@
+{
+  "status": "EXACT_MOD_BDD_REPRODUCED_AND_PRIVATE_UPLOAD_VERIFIED_UNITY_PENDING",
+  "input": {
+    "original_sha256": "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e",
+    "mod_sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25",
+    "bytes": 1711538,
+    "objects": 244,
+    "text_assets": 243,
+    "changed": [
+      "ui_primary_uilogic.lua"
+    ],
+    "unchanged": 243,
+    "patched_lua_sha256": "ce5ac46096ee4671f76e201d2820e68d35bde73cc37be6b4415cbf561f4ddd03",
+    "private_drive_upload": "SHA256_MATCH_OWNER_ONLY"
+  },
+  "preflight": {
+    "exact_new": "PASS",
+    "original_rejected": "PASS",
+    "previous_stage_rejected": "PASS",
+    "corrupt_rejected": "PASS"
+  },
+  "prior_checkpoints": {
+    "android_fixture_export": {
+      "run": 50575000692,
+      "job": 156055292387,
+      "status": "PASS"
+    },
+    "linux_fixture_runtime": {
+      "run": 50576652969,
+      "job": 156060443642,
+      "status": "PASS"
+    }
+  },
+  "r4_apk_audit": {
+    "assets_script_bdd": "original present",
+    "assets_script_locked_kvgh": "original protected present",
+    "mod_only_gate": "FAIL; do not package"
+  },
+  "unity_exact_audit": {
+    "workflow": ".github/workflows/unity-mod01-exact-audit.yml",
+    "status": "NOT_RUN",
+    "blocker": "Private authorized download URL not configured; available connector cannot create repository secrets"
+  },
+  "runtime_integration": "Supported game loader not established; no security changes",
+  "apk_created": false,
+  "release_changed": false
+}

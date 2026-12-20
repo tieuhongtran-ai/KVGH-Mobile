@@ -1,5 +1,5 @@
 {
-  "status": "THREE_AUTHORIZED_GM_ACTIONS_COPY_FALLBACK_DIRECT_BACKEND_PENDING",
+  "status": "RETIRED_BY_USER_CLEAN_BRANDING_AND_V10_DATA_ONLY",
   "base": "input.apk with R6 verified resource transport and branding",
   "keep": {
     "name": "Hiệp Khách Giang Hồ",
@@ -61,5 +61,7 @@
     "No APK build until actual local-only resource grant interface established.",
     "No gold or batch grant button. Confirm stock GM chat works on actual offline character before integrating menu; no permission or quota changes."
   ],
-  "apk_built": false
+  "apk_built": false,
+  "active": false,
+  "superseded_by": "config/clean-v10-build-plan.json"
 }

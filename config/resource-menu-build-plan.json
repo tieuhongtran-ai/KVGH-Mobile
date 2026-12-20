@@ -1,0 +1,40 @@
+{
+  "status": "RESOURCE_MENU_SCOPE_APPROVED_UI_SOURCE_CREATED_BACKEND_PENDING",
+  "base": "input.apk with R6 verified resource transport and branding",
+  "keep": {
+    "name": "Hiệp Khách Giang Hồ",
+    "branding": "MOD04 overlay",
+    "data": "R6 B273/B277 pinned GitHub DATA sources, verified on device",
+    "original_python_sha256": "1e65b7503b1de83fa5862cdc4a16811be0972f8fd175d4e4a1fc3ed88307ac75",
+    "original_script_sha256": "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e",
+    "original_protected_script_sha256": "88f2add5c845023cd6977b26f7d5b2c3d4e443693db4dab51cbcac6872128fc0"
+  },
+  "exclude_from_next_candidate": [
+    "MOD01 offer/poem changes",
+    "MOD03 new-character grant and Python diagnostic changes",
+    "R4/R6 Copy log overlay"
+  ],
+  "resource_menu": {
+    "source": "mods/resource-menu/ResourceMenuOverlay.java",
+    "commit": "74956624322fcdd5e6a5cebdc071d3cdc3189bc5",
+    "bubble": "38dp circular draggable M, top-right default",
+    "panel": "collapsed by default; tap to open, hide to bubble",
+    "actions": [
+      "GOLD",
+      "GOLD_BOUND",
+      "COPPER",
+      "FORTUNE",
+      "ALL"
+    ],
+    "amount": 100000000,
+    "backend": "Authorized offline resource service not connected; actions disabled without available service",
+    "compiled": false,
+    "device_test": false
+  },
+  "notes": [
+    "Existing release assets and R6 checkpoint kept; unselected MOD01 entry in DATA is not staged by stock manifest. No large ZIP rewrite necessary.",
+    "Stock game save export uses encrypted .kvghsave; no supported public balance-edit API identified from inspected source. Do not bypass save or entitlement checks.",
+    "No APK build until actual local-only resource grant interface established."
+  ],
+  "apk_built": false
+}

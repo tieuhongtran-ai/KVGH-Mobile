@@ -36,7 +36,7 @@ final class ReleaseLauncherHook {
         }
         if (!privateImportDir.isDirectory() && !privateImportDir.mkdirs())
             throw new IOException("Cannot create DATA download directory");
-        File base = new File(privateImportDir, "com.chipop.kiemvongoffline-20261220T040450Z-1-001.zip");
+        File base = new File(privateImportDir, "com.chipop.kiemvongoffline-mod01.zip");
         File audio = new File(privateImportDir, "KVGH-audio-supplement.zip");
         long needed = (base.exists() ? 0L : ReleaseZipSource.SIZE)
                     + (audio.exists() ? 0L : ReleaseZipSource.SUPPLEMENT_SIZE);
@@ -67,7 +67,7 @@ final class ReleaseLauncherHook {
     static void cleanupAfterCommit(File privateImportDir) {
         event(privateImportDir, "COMMIT_OK");
         try {
-            new File(privateImportDir, "com.chipop.kiemvongoffline-20261220T040450Z-1-001.zip").delete();
+            new File(privateImportDir, "com.chipop.kiemvongoffline-mod01.zip").delete();
             new File(privateImportDir, "KVGH-audio-supplement.zip").delete();
         } catch (SecurityException ignored) {
             // Cleanup is best-effort and must not invalidate an installed chain.
@@ -77,7 +77,7 @@ final class ReleaseLauncherHook {
     static boolean stageIfImported(File privateImportDir, File stageExt, File stageInt,
                                    List<ChainManifest.Entry> entries) throws IOException {
         if (entries.isEmpty()) return true;
-        File base = new File(privateImportDir, "com.chipop.kiemvongoffline-20261220T040450Z-1-001.zip");
+        File base = new File(privateImportDir, "com.chipop.kiemvongoffline-mod01.zip");
         File audio = new File(privateImportDir, "KVGH-audio-supplement.zip");
         if (!base.isFile() || !audio.isFile())
             throw new IOException("Missing authorized DATA ZIPs. Import both release archives. Original download source disabled.");

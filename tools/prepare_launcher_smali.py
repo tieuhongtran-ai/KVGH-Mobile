@@ -58,7 +58,7 @@ def prepare(raw):
     cfg = json.loads((Path(__file__).resolve().parents[1] / "config/data-release.json").read_text())
     if cfg.get("archive_verification", {}).get("conclusion") != "success":
         raise ValueError("DATA archive has not passed verification")
-    budget = int(cfg["bytes"]) + int(cfg["audio_supplement"]["bytes"])
+    budget = int(cfg["bytes"]) + int(cfg["audio_supplement"]["bytes"]) + int(cfg.get("delta_supplement",{}).get("bytes",0))
     if not 0 < budget < (1 << 63):
         raise ValueError("Invalid release download size")
     prefix = prefix.replace(remaining, f"    const-wide v3, {budget:#x}\n", 1)

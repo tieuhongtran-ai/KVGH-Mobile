@@ -1,0 +1,85 @@
+name: Unity 2022.3 AssetBundle audit (no APK)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unity-assetbundle-audit.yml'
+  workflow_dispatch:
+    inputs:
+      plain_bdd_url:
+        description: 'Optional existing authorized release asset URL for the exact MOD01 plain BDD; no fallback'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: unity-assetbundle-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Unity license configuration before downloading Editor
+        env:
+          HAS_LICENSE: ${{ secrets.UNITY_LICENSE != '' || secrets.UNITY_SERIAL != '' }}
+          HAS_EMAIL: ${{ secrets.UNITY_EMAIL != '' }}
+          HAS_PASSWORD: ${{ secrets.UNITY_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          if [[ "$HAS_LICENSE" != true || "$HAS_EMAIL" != true || "$HAS_PASSWORD" != true ]]; then
+            echo 'UNITY_LICENSE_CONFIGURATION_REQUIRED' >> "$GITHUB_STEP_SUMMARY"
+            echo '::error::Missing Unity license configuration. No editor download, APK build or artifact.'
+            exit 1
+          fi
+          echo 'Unity license configuration present (activation not yet verified).'
+      - name: Prepare exact optional plain mod bundle
+        env:
+          BDD_URL: ${{ inputs.plain_bdd_url }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BDD_URL" ]]; then
+            echo 'Synthetic bundle only. Exact MOD01 input not supplied.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$BDD_URL" =~ ^https://github\.com/tieuhongtran-ai/KVGH-Mobile/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo '::error::Only existing authorized release asset URLs are accepted'; exit 1; }
+          mkdir -p unity-audit/AuditInput
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 1711538 --output unity-audit/AuditInput/script.bdd "$BDD_URL"
+          python tools/verify_mod01_plain_bdd.py unity-audit/AuditInput/script.bdd
+      - name: Execute Unity asset processing (no player build)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.62f1
+          projectPath: unity-audit
+          targetPlatform: Android
+          buildMethod: HkghAudit.BundleAudit.Run
+          versioning: None
+          buildsPath: unity-audit-output
+      - name: Verify report and summarize
+        if: always()
+        env:
+          BDD_URL: ${{ inputs.plain_bdd_url }}
+        run: |
+          if [[ -f unity-audit-output/report.json ]]; then
+            cat unity-audit-output/report.json >> "$GITHUB_STEP_SUMMARY"
+            python - <<'PY'
+          import json, os
+          with open("unity-audit-output/report.json") as f: r=json.load(f)
+          assert r["smoke"]=="PASS"
+          assert r["modBundle"]==("PASS" if os.environ.get("BDD_URL") else "NOT_PROVIDED")
+          PY
+          else
+            echo 'No Unity report; see earlier steps.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - name: Remove temporary input and outputs
+        if: always()
+        run: rm -rf unity-audit/AuditInput unity-audit/Temp unity-audit-output

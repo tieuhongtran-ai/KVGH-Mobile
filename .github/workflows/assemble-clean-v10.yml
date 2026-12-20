@@ -1,0 +1,187 @@
+name: Assemble clean HKGH launcher with original V1.0 DATA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/assemble-clean-v10.yml'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ensure the original V1.0 release also contains official B277 additions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/clean-v10-delta"
+          mkdir -p "$work"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-v1.0" > "$work/release.json"
+          if ! python - "$work/release.json" <<'PY'
+          import json,sys
+          assets=[a for a in json.load(open(sys.argv[1]))['assets'] if a['name']=='KVGH-b277-supplement.zip']
+          if not assets: sys.exit(1)
+          assert len(assets)==1 and assets[0]['size']==635342405 and assets[0]['digest']=='sha256:aa2e7ad8a4542375a7143d3e3c270726e5dda786c692e611978b5cd92358a27b'
+          PY
+          then
+            curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 600 --max-filesize 635342405 "https://github.com/$GITHUB_REPOSITORY/releases/download/data-v1.1/KVGH-b277-supplement.zip" -o "$work/KVGH-b277-supplement.zip"
+            echo "aa2e7ad8a4542375a7143d3e3c270726e5dda786c692e611978b5cd92358a27b  $work/KVGH-b277-supplement.zip" | sha256sum -c -
+            gh release upload data-v1.0 "$work/KVGH-b277-supplement.zip" --repo "$GITHUB_REPOSITORY"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-v1.0" > "$work/release.json"
+          python - "$work/release.json" <<'PY'
+          import json,sys
+          a=[a for a in json.load(open(sys.argv[1]))['assets'] if a['name']=='KVGH-b277-supplement.zip']
+          assert len(a)==1 and a[0]['state']=='uploaded' and a[0]['size']==635342405 and a[0]['digest']=='sha256:aa2e7ad8a4542375a7143d3e3c270726e5dda786c692e611978b5cd92358a27b'
+          print('V10_DELTA '+json.dumps({k:a[0][k] for k in ['id','name','size','digest','browser_download_url']}))
+          PY
+          rm -rf "$work"
+      - name: Prepare complete original 280-class Smali set
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/kvgh-dex"
+          mkdir -p "$work"/{original,merged,stubs,new-classes,adapter,adapter-smali,out,roundtrip-stock,roundtrip-mod}
+          base64 -d tests/mod02/fixtures/original-dex-smali.zip.b64 > "$work/original.zip"
+          echo "84ff09d30136cb56fa004ea737e0e2c1da4bdb9bd0d3475860ecbbb1bb7317a3  $work/original.zip" | sha256sum -c -
+          unzip -q "$work/original.zip" -d "$work/original"
+          test "$(find "$work/original" -name '*.smali' | wc -l)" -eq 280
+          cp -a "$work/original/." "$work/merged/"
+          p=com/chipop/kiemvongoffline/LaunchFlow.smali
+          python tools/prepare_launcher_smali.py "$work/original/$p" "$work/LaunchFlow.patched.smali"
+          cp "$work/LaunchFlow.patched.smali" "$work/merged/$p"
+          echo "WORK=$work" >> "$GITHUB_ENV"
+      - name: Compile import module against stock-shaped schema without bundling fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          bt="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          platform="$(find "$sdk/platforms" -mindepth 2 -maxdepth 2 -name android.jar | sort -V | tail -1)"
+          javac --release 8 -d "$WORK/stubs" tests/mod02/fixtures/ChainManifest.java
+          jar cf "$WORK/stubs.jar" -C "$WORK/stubs" .
+          javac --release 8 -cp "$WORK/stubs:$platform" -d "$WORK/new-classes" mods/mod02/ReleaseZipSource.java mods/mod02/ChainReleaseImport.java mods/mod02/ReleaseLauncherHook.java
+          jar cf "$WORK/adapter.jar" -C "$WORK/new-classes" .
+          "$bt/d8" --min-api 24 --lib "$platform" --classpath "$WORK/stubs.jar" --output "$WORK/adapter" "$WORK/adapter.jar"
+          test -s "$WORK/adapter/classes.dex"
+          javac --release 8 -cp "$WORK/stubs:$WORK/new-classes" -d "$WORK/new-classes" tests/mod02/LauncherFallbackTest.java
+          java -cp "$WORK/stubs:$WORK/new-classes" com.chipop.kiemvongoffline.LauncherFallbackTest
+      - name: Verify actual B277 full automatic resource staging
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 73707 'https://github.com/chipop-code/kvgh-android-releases/releases/download/mobile-chain/kvgh_chain_b277.json' -o "$WORK/b277.json"
+          echo "0c567c8d4a9e457dd7e55a6fea94b4596cf2b789e00162ec3c4642a7f540f61a  $WORK/b277.json" | sha256sum -c -
+          python - <<'PY'
+          from pathlib import Path
+          import os,json
+          w=Path(os.environ['WORK'])
+          j=json.loads((w/'b277.json').read_text())
+          d={p:(n,h) for l in j['links'] for p,o,n,h in l['files']}
+          assert len(d)==616
+          (w/'b277.tsv').write_text(''.join(f'{p}\t{n}\t{h}\n' for p,(n,h) in sorted(d.items())))
+          PY
+          javac --release 8 -cp "$WORK/stubs:$WORK/new-classes" -d "$WORK/new-classes" tests/mod02/B277ReleaseTest.java
+          java -cp "$WORK/stubs:$WORK/new-classes" com.chipop.kiemvongoffline.B277ReleaseTest "$WORK/b277.tsv" "$WORK/b277-test"
+          rm -rf "$WORK/b277-test"
+      - name: Resolve pinned assembler and assemble original and modified DEX
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in 1 2 3; do
+            if mvn -B -q -f tools/dex-assembly-pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.6.1:copy-dependencies "-DoutputDirectory=$WORK/deps"; then ok=1; break; fi
+            sleep 5
+          done
+          test "$ok" -eq 1
+          cp="$WORK/deps/*"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/adapter-smali" "$WORK/adapter/classes.dex"
+          python - <<'PY'
+          from pathlib import Path
+          import os, shutil
+          w = Path(os.environ["WORK"])
+          a = w/"adapter-smali"
+          merged = w/"merged"
+          files = list(a.rglob("*.smali"))
+          assert files, "No added classes"
+          for src in files:
+              rel = src.relative_to(a)
+              assert str(rel).startswith("com/chipop/kiemvongoffline/"), rel
+              assert rel.name.startswith(("ReleaseZipSource", "ChainReleaseImport", "ReleaseLauncherHook")), rel
+              dst = merged/rel
+              assert not dst.exists(), rel
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(src,dst)
+          print("Added classes:", len(files))
+          PY
+          java -cp "$cp" org.jf.smali.Main assemble --api 24 -o "$WORK/original-reassembled.dex" "$WORK/original"
+          java -cp "$cp" org.jf.smali.Main assemble --api 24 -o "$WORK/out/classes.dex" "$WORK/merged"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/roundtrip-stock" "$WORK/original-reassembled.dex"
+          java -cp "$cp" org.jf.baksmali.Main disassemble --api 24 -o "$WORK/roundtrip-mod" "$WORK/out/classes.dex"
+      - name: Verify assembled bytecode preserves every unrelated original class and method
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import os, hashlib, json, struct, re
+          w=Path(os.environ["WORK"])
+          stock=w/"roundtrip-stock"
+          mod=w/"roundtrip-mod"
+          old={p.relative_to(stock):p for p in stock.rglob("*.smali")}
+          new={p.relative_to(mod):p for p in mod.rglob("*.smali")}
+          target=Path("com/chipop/kiemvongoffline/LaunchFlow.smali")
+          assert len(old)==280 and set(old)<=set(new), "Original classes missing"
+          for rel in old:
+              if rel != target:
+                  assert old[rel].read_bytes()==new[rel].read_bytes(), "Unrelated class changed: "+str(rel)
+          def split_methods(text):
+              pattern=r"(?ms)^\.method [^\n]+\n.*?^\.end method\n?"
+              methods={m.group(0).splitlines()[0]:m.group(0) for m in re.finditer(pattern,text)}
+              return re.sub(pattern,"",text),methods
+          before=old[target].read_text()
+          after=new[target].read_text()
+          head_a,methods_a=split_methods(before)
+          head_b,methods_b=split_methods(after)
+          assert head_a==head_b and methods_a.keys()==methods_b.keys()
+          changed=[k for k in methods_a if methods_a[k]!=methods_b[k]]
+          assert len(changed)==2, changed
+          download=next(k for k in changed if " download(" in k)
+          commit=next(k for k in changed if " commit(" in k)
+          assert "ReleaseLauncherHook;->stageAutomatically(" in methods_b[download]
+          assert "ChainDownloader;->fetch(" in methods_a[download]
+          assert "ChainDownloader;->fetch(" not in methods_b[download], "Legacy transfer remains"
+          assert "List;->isEmpty()" in methods_b[download]
+          assert "LaunchFlow$Env;->metered()Z" in methods_b[download]
+          assert "LaunchFlow;->await(" in methods_b[download]
+          assert "ChainStore;->commit(" in methods_b[commit]
+          assert "ChainStore;->cleanStage(" in methods_b[commit]
+          assert methods_b[commit].index("ChainStore;->commit(")<methods_b[commit].index("ReleaseLauncherHook;->cleanupAfterCommit(")
+          print("PASS automatic release-only transfer, stock metered consent, post-commit cleanup")
+          assert not any(any(n in str(p) for n in ("PoemOverlay","TestLogOverlay","ResourceMenuOverlay")) for p in new)
+          print("PASS stock activities and all unrelated 279 original classes preserved; no game overlay")
+          added=sorted(str(p) for p in set(new)-set(old))
+          assert added and all(Path(p).name.startswith(("ReleaseZipSource","ChainReleaseImport","ReleaseLauncherHook")) for p in added), added
+          dex=(w/"out/classes.dex").read_bytes()
+          assert dex[:4]==b"dex\n" and struct.unpack_from("<I",dex,96)[0]==len(new)
+          result={"status":"DEX_ASSEMBLY_PASS","original_classes":len(old),"unchanged_original_classes":279,"changed_original_classes":1,"changed_methods":changed,"added_classes":added,"dex_bytes":len(dex),"dex_sha256":hashlib.sha256(dex).hexdigest(),"scope":"assembled full DEX, not APK; comparison to reassembled stock recovery, no device verification or protected resource changes"}
+          (w/"out/dex-assembly.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result,indent=2))
+          print("PASS full DEX assembly; all unrelated original classes and methods preserved")
+          PY
+      - name: Retain only the assembled DEX and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: HKGH-clean-v10-dex
+          path: ${{ runner.temp }}/kvgh-dex/out/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Clean temporary assembly inputs
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/kvgh-dex"

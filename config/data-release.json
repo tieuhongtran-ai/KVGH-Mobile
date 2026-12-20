@@ -1,49 +1,36 @@
 {
   "schema": 1,
-  "release": "data-v1.1",
+  "release": "data-v1.0",
   "repository": "tieuhongtran-ai/KVGH-Mobile",
-  "asset_id": 909440719,
-  "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/com.chipop.kiemvongoffline-mod01.zip",
-  "bytes": 1660618364,
-  "sha256": "d3a72930356428219883f5d3e00b6bc28b14aabe83828b0fca29260ac76694b9",
+  "asset_id": 905353238,
+  "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip",
+  "bytes": 1656624492,
+  "sha256": "e03b9c34cf95dd2f6d309c26e6485b6d8e21c7954ea213a87323c59f2ec208b7",
   "archive_root": "com.chipop.kiemvongoffline/",
-  "expected_mod_script": {
-    "path": "files/patch/script.bdd",
-    "bytes": 1711538,
-    "sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25"
-  },
   "audio_supplement": {
     "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/KVGH-audio-supplement.zip",
     "bytes": 37215795,
     "sha256": "73e7e37d016297fffb7908ca0b1cf79cc1643c4b1fbb6702ac2353a4e897b4cc",
     "scope": "unchanged audio only; not original script fallback"
   },
-  "status": "corrected archive verified; launcher transport source updated; actual script runtime not integrated",
+  "status": "Original V1.0 base selected; no modified script or Python; official B277 supplement only as required by stock manifest",
   "archive_verification": {
-    "run_id": 50593343745,
-    "job_id": 156111860326,
+    "run_id": 50479642300,
+    "job_id": 155758694818,
     "conclusion": "success",
-    "required_resources": 524,
-    "script_mod_sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25",
-    "audio_in_base": 0,
-    "members_preserved": 138
+    "required_resources": 523,
+    "scope": "V1.0 base and original audio full staging"
   },
   "visibility": "public",
   "authentication": "anonymous HTTPS; pinned SHA-256; no embedded token",
-  "previous_release": {
-    "release": "data-v1.0",
-    "asset_id": 905353238,
-    "sha256": "e03b9c34cf95dd2f6d309c26e6485b6d8e21c7954ea213a87323c59f2ec208b7",
-    "role": "backup only; not runtime fallback"
-  },
   "delta_supplement": {
     "build": 277,
-    "asset_id": 909593208,
-    "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/KVGH-b277-supplement.zip",
+    "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/KVGH-b277-supplement.zip",
     "bytes": 635342405,
     "sha256": "aa2e7ad8a4542375a7143d3e3c270726e5dda786c692e611978b5cd92358a27b",
     "resource_count": 99,
     "verified_run": 50597958558,
-    "scope": "official non-script resource additions and replacements; preserve stock manifest checks"
+    "scope": "official non-script resource additions and replacements; preserve stock manifest checks",
+    "status": "same verified official delta, to be copied to V1.0 by clean-build workflow"
   }
 }

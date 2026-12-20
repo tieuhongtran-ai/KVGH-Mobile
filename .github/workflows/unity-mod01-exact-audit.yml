@@ -1,5 +1,9 @@
 name: MOD01 exact plain BDD audit (no fallback)
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unity-mod01-exact-audit.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,21 +18,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Obtain exact authorized private test input
-        env:
-          MOD01_BDD_URL: ${{ secrets.MOD01_BDD_URL }}
+      - name: Download exact user-authorized Drive mod input
         run: |
           set -euo pipefail
-          if [[ -z "$MOD01_BDD_URL" ]]; then
-            echo '::error::MOD01_BDD_URL missing; no fallback, no Unity download.'
-            exit 1
-          fi
-          [[ "$MOD01_BDD_URL" == https://* ]] || { echo '::error::HTTPS authorized download required'; exit 1; }
           mkdir -p unity-audit/AuditInput
-          if ! curl --silent --fail --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 1711538 --output unity-audit/AuditInput/script.bdd "$MOD01_BDD_URL"; then
-            echo '::error::MOD01 private input download failed; no fallback.'
-            exit 1
-          fi
+          curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 --max-filesize 1711538 --output unity-audit/AuditInput/script.bdd 'https://drive.google.com/uc?export=download&id=1CRG1lSV9wM8vFCwD4i5WrFzzLqFVqefs'
           python tools/verify_mod01_plain_bdd.py unity-audit/AuditInput/script.bdd
       - name: Check Unity configuration
         env:
@@ -67,6 +61,6 @@ jobs:
             echo 'No Unity mod-read report; see preceding failed step.' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-      - name: Delete temporary private input and test outputs
+      - name: Delete temporary mod input and test outputs
         if: always()
         run: sudo rm -rf -- unity-audit/AuditInput unity-audit/Temp unity-audit-output

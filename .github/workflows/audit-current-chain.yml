@@ -1,0 +1,51 @@
+name: Diagnose R5 live resource manifest mismatch
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/audit-current-chain.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download official public resource manifests
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chain-audit"
+          cd "$RUNNER_TEMP/chain-audit"
+          for build in 273 277; do
+            curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 1048576 "https://github.com/chipop-code/kvgh-android-releases/releases/download/mobile-chain/kvgh_chain_b${build}.json" -o "b${build}.json"
+          done
+          echo 'abb6bb53d7948ee79cb081705681124df167ca73751cb75a6839c990108f96bf  b273.json' | sha256sum -c -
+          echo '0c567c8d4a9e457dd7e55a6fea94b4596cf2b789e00162ec3c4642a7f540f61a  b277.json' | sha256sum -c -
+      - name: Compare official manifests with R5 verified resource inventory
+        run: |
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'chain-audit'
+          old={}
+          for line in Path('config/full-staging-manifest.tsv').read_text().splitlines():
+              p,n,h=line.split('\t');old[p]=(int(n),h)
+          for build in [273,277]:
+              j=json.loads((root/f'b{build}.json').read_text())
+              current={}
+              for link in j['links']:
+                  for p,offset,n,h in link['files']:
+                      current[p]=(n,h,link['id'],offset)
+              missing={p:v for p,v in current.items() if p not in old}
+              changed={p:v for p,v in current.items() if p in old and old[p]!=v[:2]}
+              result={'build':j['build'],'min_apk':j['min_apk'],'total':len(current),'missing_count':len(missing),'changed_count':len(changed),'hiyuki_s1':current.get('audio/hiyuki_s1.ogg'),'missing_paths':sorted(missing),'changed_paths':sorted(changed),'pack_ids':sorted({v[2] for v in list(missing.values())+list(changed.values())})}
+              print('CHAIN_DIFF '+json.dumps(result,ensure_ascii=False))
+              (root/f'diff{build}.json').write_text(json.dumps(result,indent=2,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R5-official-chain-diff
+          path: ${{ runner.temp }}/chain-audit/*.json
+          retention-days: 1

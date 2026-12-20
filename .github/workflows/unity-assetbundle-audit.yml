@@ -17,6 +17,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   audit:
+    name: Audit ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - target: StandaloneLinux64
+            method: HkghAudit.BundleAudit.RunLinux
+          - target: Android
+            method: HkghAudit.BundleAudit.RunAndroid
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -37,6 +47,7 @@ jobs:
           fi
           echo 'Unity license configuration present (activation not yet verified).'
       - name: Prepare exact optional plain mod bundle
+        if: matrix.target == 'Android'
         env:
           BDD_URL: ${{ inputs.plain_bdd_url }}
         run: |
@@ -59,13 +70,14 @@ jobs:
         with:
           unityVersion: 2022.3.62f1
           projectPath: unity-audit
-          targetPlatform: Android
-          buildMethod: HkghAudit.BundleAudit.Run
+          targetPlatform: ${{ matrix.target }}
+          buildMethod: ${{ matrix.method }}
           versioning: None
           buildsPath: unity-audit-output
       - name: Verify report and summarize
         if: always()
         env:
+          AUDIT_TARGET: ${{ matrix.target }}
           BDD_URL: ${{ inputs.plain_bdd_url }}
         run: |
           if [[ -f unity-audit-output/report.json ]]; then
@@ -73,9 +85,13 @@ jobs:
             python - <<'PY'
           import json, os
           with open("unity-audit-output/report.json") as f: r=json.load(f)
-          assert r["smoke"]=="PASS"
-          assert r["androidExport"]=="PASS"
-          assert r["modBundle"]==("PASS" if os.environ.get("BDD_URL") else "NOT_PROVIDED")
+          assert r["target"] == os.environ["AUDIT_TARGET"]
+          if r["target"] == "Android":
+              assert r["androidExport"] == "PASS"
+              assert r["modBundle"] == ("PASS" if os.environ.get("BDD_URL") else "NOT_PROVIDED")
+          else:
+              assert r["smoke"] == "PASS"
+              assert r["modBundle"] == "NOT_PROVIDED"
           PY
           else
             echo 'No Unity report; see earlier steps.' >> "$GITHUB_STEP_SUMMARY"

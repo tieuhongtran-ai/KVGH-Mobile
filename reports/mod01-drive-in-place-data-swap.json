@@ -1,0 +1,22 @@
+{
+  "status": "DRIVE_SWAP_VERIFIED",
+  "path": "files/patch/script.bdd",
+  "objects_in_patch_folder": 78,
+  "script_versions_in_patch_folder": 1,
+  "active": {
+    "bytes": 1711538,
+    "sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25",
+    "unity_audit_run": 50578172178
+  },
+  "previous_mod": {
+    "sha256": "bc363fd7740330ab214a78c7c780371ab34e235963e76c3cfc8c7131542424b6",
+    "backup_outside_data": true
+  },
+  "original": {
+    "sha256": "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e",
+    "backup_outside_data": true
+  },
+  "release_changed": false,
+  "apk_built": false,
+  "game_runtime_load": "not established"
+}

@@ -1,5 +1,5 @@
 {
-  "status": "V_MENU_COMPILE_PASS_GAME_RESOURCE_SERVICE_NOT_CONNECTED",
+  "status": "THREE_AUTHORIZED_GM_ACTIONS_COPY_FALLBACK_DIRECT_BACKEND_PENDING",
   "base": "input.apk with R6 verified resource transport and branding",
   "keep": {
     "name": "Hiệp Khách Giang Hồ",
@@ -16,26 +16,30 @@
   ],
   "resource_menu": {
     "source": "mods/resource-menu/ResourceMenuOverlay.java",
-    "commit": "7ed1df40606c50cdc5f1292d0222603541349617",
+    "commit": "1ec9b4ddb52d6cf1265dec24c46c2b6b94dd01e9",
     "bubble": "38dp circular draggable V, top-right default",
     "panel": "collapsed by default; tap to open, hide to bubble; follows dragged position within viewport",
     "actions": [
-      "GOLD",
-      "GOLD_BOUND",
-      "COPPER",
-      "FORTUNE",
-      "ALL"
+      {
+        "currency": "COPPER",
+        "amount": 100000000,
+        "command": "/gm money 100000000"
+      },
+      {
+        "currency": "GOLD_BOUND",
+        "amount": 100000000,
+        "command": "/gm bindgold 100000000"
+      },
+      {
+        "currency": "FORTUNE",
+        "amount": 1000,
+        "daily_quota": "stock server enforces per-account quota for ordinary paid GM",
+        "command": "/gm khivan 1000"
+      }
     ],
-    "amount": 100000000,
-    "backend": "Authorized offline resource service not connected; actions disabled without available service",
-    "compiled": true,
+    "backend": "Existing authorized GM chat commands; menu has explicit copy-to-chat fallback, automatic dispatcher not connected",
+    "compiled": false,
     "device_test": false,
-    "preflight": {
-      "run_id": 50602979760,
-      "job_id": 156141889258,
-      "status": "success",
-      "scope": "Android Java and DEX compilation plus static interface checks only; no APK integration or device test"
-    },
     "backend_discovery": {
       "source": "Original input.apk assets/kvgh_py_env.zip",
       "sha256": "1e65b7503b1de83fa5862cdc4a16811be0972f8fd175d4e4a1fc3ed88307ac75",
@@ -43,12 +47,19 @@
       "method": "AST scan for explicitly named offline mod/plugin/resource service and currency grant interfaces",
       "result": "No documented supported resource service identified by scan; internal server balance methods are not a public API",
       "device_service_connected": false
+    },
+    "previous_preflight": {
+      "run_id": 50602979760,
+      "job_id": 156141889258,
+      "status": "success",
+      "scope": "Android Java and DEX compilation plus static interface checks only; no APK integration or device test"
     }
   },
   "notes": [
     "Existing release assets and R6 checkpoint kept; unselected MOD01 entry in DATA is not staged by stock manifest. No large ZIP rewrite necessary.",
     "Stock game save export uses encrypted .kvghsave; no supported public balance-edit API identified from inspected source. Do not bypass save or entitlement checks.",
-    "No APK build until actual local-only resource grant interface established."
+    "No APK build until actual local-only resource grant interface established.",
+    "No gold or batch grant button. Confirm stock GM chat works on actual offline character before integrating menu; no permission or quota changes."
   ],
   "apk_built": false
 }

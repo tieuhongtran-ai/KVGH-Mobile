@@ -8,10 +8,10 @@ import java.util.zip.*;
 
 /** Source adapter for the pinned release. Does not change entitlement or chain checks. */
 final class ReleaseZipSource {
-    static final String URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/com.chipop.kiemvongoffline-mod01.zip";
+    static final String URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip";
     static final String SUPPLEMENT_URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/KVGH-audio-supplement.zip";
-    static final long SIZE = 1660618364L;
-    static final String SHA = "d3a72930356428219883f5d3e00b6bc28b14aabe83828b0fca29260ac76694b9";
+    static final long SIZE = 1656624492L;
+    static final String SHA = "e03b9c34cf95dd2f6d309c26e6485b6d8e21c7954ea213a87323c59f2ec208b7";
     static final String ROOT = "com.chipop.kiemvongoffline/";
     static final class Spec {
         final long size;
@@ -56,7 +56,7 @@ final class ReleaseZipSource {
     static void downloadSupplement(File target) throws IOException {
         downloadAsset(SUPPLEMENT_URL, target, new Spec(SUPPLEMENT_SIZE, SUPPLEMENT_SHA));
     }
-    static final String DELTA_URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/KVGH-b277-supplement.zip";
+    static final String DELTA_URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/KVGH-b277-supplement.zip";
     static final String DELTA_NAME = "KVGH-b277-supplement.zip";
     static final long DELTA_SIZE = 635342405L;
     static final String DELTA_SHA = "aa2e7ad8a4542375a7143d3e3c270726e5dda786c692e611978b5cd92358a27b";

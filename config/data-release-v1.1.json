@@ -18,5 +18,13 @@
     "sha256": "73e7e37d016297fffb7908ca0b1cf79cc1643c4b1fbb6702ac2353a4e897b4cc",
     "scope": "unchanged audio only; not original script fallback"
   },
-  "status": "candidate; release metadata verified; content and runtime pending"
+  "status": "archive_verified; launcher transport source updated; actual script runtime not integrated",
+  "archive_verification": {
+    "run_id": 50591395198,
+    "job_id": 156105929534,
+    "conclusion": "success",
+    "required_resources": 524,
+    "script_mod_sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25",
+    "audio_in_base": 0
+  }
 }

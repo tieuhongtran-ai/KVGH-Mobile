@@ -87,10 +87,10 @@ final class ChainReleaseImport {
         if (!external.isDirectory() || !internal.isDirectory()) throw new IOException("Staging roots missing");
         Map<String,Resource> wanted = wanted(resources);
         try (ZipFile b = new ZipFile(base); ZipFile a = new ZipFile(supplement);
-             ZipFile d = delta == null ? null : new ZipFile(delta)) {
+             ZipFile deltaZip = delta == null ? null : new ZipFile(delta)) {
             Map<String,ZipEntry> bp = index(b, wanted, "patch/");
             Map<String,ZipEntry> ap = index(a, wanted, "audio/");
-            Map<String,ZipEntry> dp = d == null ? Collections.<String,ZipEntry>emptyMap() : index(d,wanted,"");
+            Map<String,ZipEntry> dp = deltaZip == null ? Collections.<String,ZipEntry>emptyMap() : index(deltaZip,wanted,"");
             // Preflight all required paths before writing any staging file.
             Map<String,ZipFile> sources = new HashMap<>();
             Map<String,ZipEntry> selected = new HashMap<>();
@@ -101,8 +101,8 @@ final class ChainReleaseImport {
                 ZipEntry update = dp.get(r.path);
                 boolean oldSize = entry != null && entry.getSize() == r.size;
                 boolean newSize = update != null && update.getSize() == r.size;
-                if (newSize && (!oldSize || exactEntry(d,update,r))) {
-                    src = d; entry = update;
+                if (newSize && (!oldSize || exactEntry(deltaZip,update,r))) {
+                    src = deltaZip; entry = update;
                 } else if (!oldSize) {
                     throw new IOException("Missing or incorrect resource size: " + r.path);
                 }

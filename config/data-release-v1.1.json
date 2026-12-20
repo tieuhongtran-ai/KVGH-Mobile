@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "release": "data-v1.1",
+  "repository": "tieuhongtran-ai/KVGH-Mobile",
+  "asset_id": 909362747,
+  "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/com.chipop.kiemvongoffline-20261220T040450Z-1-001.zip",
+  "bytes": 1656813295,
+  "sha256": "c34332216253634750d69f2905c459766e257cc0540688ff2e7427376bf976f4",
+  "archive_root": "com.chipop.kiemvongoffline/",
+  "expected_mod_script": {
+    "path": "files/patch/script.bdd",
+    "bytes": 1711538,
+    "sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25"
+  },
+  "audio_supplement": {
+    "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/KVGH-audio-supplement.zip",
+    "bytes": 37215795,
+    "sha256": "73e7e37d016297fffb7908ca0b1cf79cc1643c4b1fbb6702ac2353a4e897b4cc",
+    "scope": "unchanged audio only; not original script fallback"
+  },
+  "status": "candidate; release metadata verified; content and runtime pending"
+}

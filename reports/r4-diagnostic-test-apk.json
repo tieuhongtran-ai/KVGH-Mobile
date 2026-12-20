@@ -1,0 +1,41 @@
+{
+  "status": "SIGNED_R4_DIAGNOSTIC_APK",
+  "apk": {
+    "filename": "Hiep-Khach-Giang-Ho-R4-TEST.apk",
+    "bytes": 133727572,
+    "sha256": "dc075b5666ba2c6d5d935949157e4a68a80f8abc53f430ce045c7b6321c1e85f",
+    "signature": {
+      "v2": true,
+      "v3": true,
+      "certificate_sha256": "e267353d92bfe15e85cef68769b969e20e22b86d248a598e0da7992753a2c464",
+      "ephemeral_test_signer": true
+    },
+    "crc": "PASS",
+    "unchanged_entries_from_r3": 119,
+    "stored_aligned": 104,
+    "native_16k_aligned": 70
+  },
+  "dex": {
+    "run": 50565892443,
+    "job": 156026626099,
+    "sha256": "88313acd6ce66d7a670a8b558ae676b169084c3db22f7b916cbc99c7df0f4a90",
+    "poem_overlay_absent": true,
+    "copy_log_hooks": [
+      "MainActivity.enterGameAuthenticated",
+      "UnityPlayerActivity.onCreate"
+    ]
+  },
+  "python": {
+    "sha256": "68f5b8f4d63d0e676e33b6f1c7ba708b1253b26c1e3f079067ddbe0c49eaf9f1",
+    "database_sha256": "62b59894ba1d14e73d7673b2915ab1e72cfa529e9bf7cb10bada7a69878ccd4f",
+    "boot_sha256": "7f96b999d98e1b1f1250964b154f044bb6a33ceaa88d4b67a0fabc983c10bb5b",
+    "predicate_sqlite_tests": "7/7 PASS",
+    "scope": "isolated new-character local economy, no GM/VIP/payment changes"
+  },
+  "limitations": [
+    "In-game original offer panel unchanged; supported Unity resource export unavailable",
+    "No Android device runtime verification",
+    "Different test signature, no in-place update of R3; preserve old saves",
+    "Logs contain only explicit diagnostic fields, not raw logcat or account information"
+  ]
+}

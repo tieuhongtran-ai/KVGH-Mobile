@@ -1,0 +1,17 @@
+{
+  "status": "MOD01_R3_REJECTED",
+  "device_feedback": [
+    "Thơ vui button present at server selection screen and during gameplay",
+    "Original in-game offer panel unchanged"
+  ],
+  "root_cause": "R3 installed independent Android PoemOverlay from UnityPlayerActivity.onCreate, not from an in-game panel event",
+  "next_build": {
+    "include_android_poem_overlay": false,
+    "base_launcher_dex_run": 50486678333,
+    "keep_mod02": true,
+    "keep_mod04": true,
+    "mod01": "not complete; requires supported in-game Lua/UI export or developer mod interface; do not change payment checks or protected bundle verification",
+    "mod03": "not assessed by these screenshots"
+  },
+  "apk_created": false
+}

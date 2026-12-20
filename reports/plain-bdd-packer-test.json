@@ -1,0 +1,25 @@
+{
+  "status": "PLAIN_BDD_PACKER_PASS_PROTECTED_EXPORT_UNRESOLVED",
+  "packer_commit": "36e0742f242a4de7f1b02cecebc508f2ac074758",
+  "source_sha256": "e66055c21cfd6267b50493f07af27a5e3fc28b102d7da0e6015e5226299fe7fd",
+  "local_tests": {
+    "input": "Original plain script.bdd",
+    "object_count": 244,
+    "noop": "Decoded serialized data byte-identical",
+    "replacements": [
+      "ui_primary_uilogic.lua",
+      "ui_primary_high.lua"
+    ],
+    "replacement_basis": "Previously staged MOD01 assets, not latest in-place patch",
+    "unchanged_objects": 242,
+    "all_text_assets_match_previous_stage": true,
+    "protected_input": "Rejected; no protected output created"
+  },
+  "limitations": [
+    "Not a KVGHLOCK encoder or signer",
+    "No Unity device test",
+    "Latest in-place source patch not yet packed",
+    "No APK or game artifact published"
+  ],
+  "next_gate": "Authorized exporter interface or supported plaintext development runtime, then actual in-game load test"
+}

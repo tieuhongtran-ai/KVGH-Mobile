@@ -8,10 +8,10 @@ import java.util.zip.*;
 
 /** Source adapter for the pinned release. Does not change entitlement or chain checks. */
 final class ReleaseZipSource {
-    static final String URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/com.chipop.kiemvongoffline-20261220T040450Z-1-001.zip";
+    static final String URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/com.chipop.kiemvongoffline-mod01.zip";
     static final String SUPPLEMENT_URL = "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/KVGH-audio-supplement.zip";
-    static final long SIZE = 1656813295L;
-    static final String SHA = "c34332216253634750d69f2905c459766e257cc0540688ff2e7427376bf976f4";
+    static final long SIZE = 1660618364L;
+    static final String SHA = "d3a72930356428219883f5d3e00b6bc28b14aabe83828b0fca29260ac76694b9";
     static final String ROOT = "com.chipop.kiemvongoffline/";
     static final class Spec {
         final long size;

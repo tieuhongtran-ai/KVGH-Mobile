@@ -32,9 +32,9 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           s=Path('mods/resource-menu/ResourceMenuOverlay.java').read_text()
-          for token in ['bubble.setText("V")','dp(38),dp(38)','setOpen(false)','clampBubble()','positionPanel()','100_000_000L','if(busy||!available())','service!=null&&service.available()','b.setEnabled(enabled)','service.grant(currencies.clone(),AMOUNT)']:
+          for token in ['bubble.setText("V")','dp(38),dp(38)','setOpen(false)','clampBubble()','positionPanel()','100_000_000L','1_000L','/gm money 100000000','/gm bindgold 100000000','/gm khivan 1000','service!=null&&service.available()','clipboard.setPrimaryClip','service.grant(new Currency[]{currency},currency.amount)']:
               assert token in s,token
-          for forbidden in ['PoemOverlay','TestLogOverlay','android.permission.SYSTEM_ALERT_WINDOW','SQLiteDatabase','java.net.Socket','Runtime.getRuntime()']:
+          for forbidden in ['PoemOverlay','TestLogOverlay','android.permission.SYSTEM_ALERT_WINDOW','SQLiteDatabase','java.net.Socket','Runtime.getRuntime()','/gm gold ','/gm addgold ','+100 triệu tất cả']:
               assert forbidden not in s,forbidden
           print('PASS V bubble, collapse, position clamp, explicit offline-service dependency; static contract only')
           PY

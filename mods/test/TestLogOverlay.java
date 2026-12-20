@@ -54,7 +54,7 @@ public final class TestLogOverlay {
         if(count==0) out.append("NO_VALID_EVENTS\n");
     }
     private static String report(Activity a) {
-        StringBuilder s=new StringBuilder("HKGH R4 TEST DIAGNOSTICS\n");
+        StringBuilder s=new StringBuilder("HKGH R6 TEST DIAGNOSTICS\n");
         s.append("Android SDK=").append(Build.VERSION.SDK_INT).append('\n');
         File root=a.getFilesDir(), py=new File(root,"kvgh_py_env");
         File chain=new File(root,"kvgh_chain");
@@ -65,7 +65,7 @@ public final class TestLogOverlay {
         s.append("PY_BOOT_FAILED=").append(new File(py,"python_boot_failed.flag").isFile()?1:0).append('\n');
         s.append("PROTECTED_RUNTIME_SCRIPT_PRESENT=").append(new File(root,"kvgh_runtime/script.bdd").isFile()?1:0).append('\n');
         tail(s,new File(py,"hkgh_r4_events.log"),"BOOT profile=(offline|other) public=[01] mobile=1 dev=[01]|DB_LOADED revision=(R4|stock)|CREATE_RESULT applied=[01] money=[0-9]{1,12} gold=[0-9]{1,12} gold_bind=[0-9]{1,12} khi_van=[0-9]{1,12}","PY_EVENTS");
-        tail(s,new File(chain,"hkgh_r4_data.log"),"BEGIN|BASE_OK|AUDIO_OK|STAGE_OK|COMMIT_OK|ERROR_(IOException|SecurityException|RuntimeException)","DATA_EVENTS");
+        tail(s,new File(chain,"hkgh_r4_data.log"),"BEGIN|BASE_OK|AUDIO_OK|DELTA_REQUIRED|DELTA_OK|STAGE_OK|COMMIT_OK|ERROR_(IOException|SecurityException|RuntimeException)","DATA_EVENTS");
         s.append("MOD01=protected_UI_not_replaced\n");
         return s.toString();
     }

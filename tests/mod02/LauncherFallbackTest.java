@@ -19,7 +19,7 @@ public final class LauncherFallbackTest {
         File root=Files.createTempDirectory("kvgh-strict").toFile();
         File imp=new File(root,"import"),ext=new File(root,"ext"),in=new File(root,"int");
         imp.mkdir();
-        File base=new File(imp,"com.chipop.kiemvongoffline-20261220T040450Z-1-001.zip");
+        File base=new File(imp,"com.chipop.kiemvongoffline-mod01.zip");
         File audio=new File(imp,"KVGH-audio-supplement.zip");
         List<ChainManifest.Entry> valid=Arrays.asList(new ChainManifest.Entry("patch/gui.bdd",1,SHA));
         check(ReleaseLauncherHook.stageIfImported(imp,ext,in,Collections.emptyList()) && !ext.exists(), "no missing resources: no transfer");

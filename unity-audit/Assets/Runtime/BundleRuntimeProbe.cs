@@ -1,19 +1,28 @@
 using System;
 using System.IO;
+using System.Collections;
 using UnityEngine;
 
 namespace HkghAudit
 {
-    public static class BundleRuntimeProbe
+    public sealed class BundleRuntimeProbe : MonoBehaviour
     {
+        private AssetBundle bundle;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Run()
+        static void StartProbe()
         {
             var args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-hkghFixture");
             if (index < 0) return;
+            var host = new GameObject("HKGH runtime probe");
+            host.AddComponent<BundleRuntimeProbe>().StartCoroutine(
+                host.GetComponent<BundleRuntimeProbe>().Run(args, index));
+        }
+        IEnumerator Run(string[] args, int index)
+        {
+            // Let scene initialization finish before loading or quitting.
+            yield return null;
             int code = 1;
-            AssetBundle bundle = null;
             try
             {
                 if (index + 1 >= args.Length) throw new ArgumentException("Fixture path missing");
@@ -29,11 +38,12 @@ namespace HkghAudit
             {
                 Debug.LogError("HKGH_PLAYER_READ_FAIL: " + ex.GetType().Name + ": " + ex.Message);
             }
-            finally
-            {
-                if (bundle != null) bundle.Unload(true);
-                Application.Quit(code);
-            }
+            // Keep the loaded bundle alive until Unity's normal shutdown.
+            // Do not force Unload(true) or Quit inside AfterSceneLoad initialization.
+            yield return null;
+            yield return null;
+            Debug.Log("HKGH_PLAYER_REQUEST_QUIT code=" + code);
+            Application.Quit(code);
         }
     }
 }

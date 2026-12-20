@@ -1,4 +1,4 @@
-name: Assemble R4 diagnostic-only test DEX
+name: Assemble R5 test DEX with verified DATA V1.1
 on:
   workflow_dispatch:
   push:
@@ -155,7 +155,7 @@ jobs:
       - name: Retain only the assembled DEX and verification report
         uses: actions/upload-artifact@v4
         with:
-          name: HKGH-r4-test-dex
+          name: HKGH-r5-test-dex
           path: ${{ runner.temp }}/kvgh-dex/out/
           retention-days: 1
           if-no-files-found: error

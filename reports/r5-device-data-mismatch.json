@@ -1,0 +1,46 @@
+{
+  "status": "B277_MANIFEST_MISMATCH_CONFIRMED; DELTA_VERIFIED; R6_FULL_STAGING_PENDING",
+  "device": {
+    "apk_python_sha256": "a8c62ffe41d4db84312efc90f466b75e2462a1999a755e6a2277afffbe008c83",
+    "header": "R4 label retained in R5",
+    "data_events": [
+      "BEGIN",
+      "BASE_OK",
+      "AUDIO_OK",
+      "ERROR_IOException"
+    ],
+    "first_missing": "audio/hiyuki_s1.ogg",
+    "python_started": false
+  },
+  "manifest_comparison": {
+    "run_id": 50597763844,
+    "b273": {
+      "effective": 523,
+      "missing": 0,
+      "changed": 0
+    },
+    "b277": {
+      "effective": 616,
+      "new_audio": 82,
+      "new_patch": 11,
+      "changed_patch": 6
+    },
+    "hiyuki_s1": {
+      "bytes": 11903,
+      "sha256": "d4d76e006401f0c3e86fb59f22ec343a4740306ed1dafed77f1e5fe348ffb067",
+      "source_pack": "b277-9"
+    }
+  },
+  "delta": {
+    "run_id": 50597958558,
+    "asset_id": 909593208,
+    "bytes": 635342405,
+    "sha256": "aa2e7ad8a4542375a7143d3e3c270726e5dda786c692e611978b5cd92358a27b",
+    "verified_resources": 99
+  },
+  "r6": {
+    "full_staging_and_dex_run": 50598265954,
+    "scope": "only data transport and diagnostic header; original runtime scripts and offline Python payload unchanged",
+    "device_test": "NOT_RUN"
+  }
+}

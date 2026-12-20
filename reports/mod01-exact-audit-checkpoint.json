@@ -1,5 +1,5 @@
 {
-  "status": "EXACT_MOD_BDD_REPRODUCED_AND_PRIVATE_UPLOAD_VERIFIED_UNITY_PENDING",
+  "status": "EXACT_MOD_BDD_UNITY_PASS_RELEASE_PASS_TRANSPORT_SOURCE_PASS_RUNTIME_BLOCKED",
   "input": {
     "original_sha256": "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e",
     "mod_sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25",
@@ -11,7 +11,7 @@
     ],
     "unchanged": 243,
     "patched_lua_sha256": "ce5ac46096ee4671f76e201d2820e68d35bde73cc37be6b4415cbf561f4ddd03",
-    "private_drive_upload": "SHA256_MATCH_OWNER_ONLY"
+    "private_drive_upload": "Original upload verified; later shared by user for test"
   },
   "preflight": {
     "exact_new": "PASS",
@@ -32,16 +32,34 @@
     }
   },
   "r4_apk_audit": {
-    "assets_script_bdd": "original present",
-    "assets_script_locked_kvgh": "original protected present",
-    "mod_only_gate": "FAIL; do not package"
+    "apk_sha256": "dc075b5666ba2c6d5d935949157e4a68a80f8abc53f430ce045c7b6321c1e85f",
+    "assets_script_bdd": "b41f79aa04d15b78b3ab515e78fcf54910f33cec7842199683123cafee416a1e",
+    "assets_script_locked_kvgh": "88f2add5c845023cd6977b26f7d5b2c3d4e443693db4dab51cbcac6872128fc0",
+    "mod_only_gate": "FAIL; confirmed original assets by local APK inspection"
   },
   "unity_exact_audit": {
-    "workflow": ".github/workflows/unity-mod01-exact-audit.yml",
-    "status": "NOT_RUN",
-    "blocker": "Private authorized download URL not configured; available connector cannot create repository secrets"
+    "run_id": 50578172178,
+    "job_id": 156065160591,
+    "status": "PASS",
+    "text_assets": 243,
+    "scope": "independent Unity Android-target Editor, not original game runtime"
   },
-  "runtime_integration": "Supported game loader not established; no security changes",
+  "runtime_integration": "Blocked: need authorized supported protected-resource export or game source loader interface; stock verification preserved",
   "apk_created": false,
-  "release_changed": false
+  "release_changed": true,
+  "release": {
+    "asset_id": 909440719,
+    "sha256": "d3a72930356428219883f5d3e00b6bc28b14aabe83828b0fca29260ac76694b9",
+    "run_id": 50593343745,
+    "verified_resources": 524,
+    "status": "PASS"
+  },
+  "transport": {
+    "run_id": 50593768515,
+    "job_id": 156113166128,
+    "status": "PASS",
+    "download_budget_bytes": 1697834159,
+    "scope": "Java compilation and source regression; final DEX/APK not built"
+  },
+  "build_allowed": false
 }

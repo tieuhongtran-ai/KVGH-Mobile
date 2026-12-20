@@ -1,0 +1,72 @@
+name: MOD01 exact plain BDD audit (no fallback)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-assetbundle-audit
+  cancel-in-progress: false
+jobs:
+  mod-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Obtain exact authorized private test input
+        env:
+          MOD01_BDD_URL: ${{ secrets.MOD01_BDD_URL }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$MOD01_BDD_URL" ]]; then
+            echo '::error::MOD01_BDD_URL missing; no fallback, no Unity download.'
+            exit 1
+          fi
+          [[ "$MOD01_BDD_URL" == https://* ]] || { echo '::error::HTTPS authorized download required'; exit 1; }
+          mkdir -p unity-audit/AuditInput
+          if ! curl --silent --fail --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 1711538 --output unity-audit/AuditInput/script.bdd "$MOD01_BDD_URL"; then
+            echo '::error::MOD01 private input download failed; no fallback.'
+            exit 1
+          fi
+          python tools/verify_mod01_plain_bdd.py unity-audit/AuditInput/script.bdd
+      - name: Check Unity configuration
+        env:
+          HAS_LICENSE: ${{ secrets.UNITY_LICENSE != '' || secrets.UNITY_SERIAL != '' }}
+          HAS_EMAIL: ${{ secrets.UNITY_EMAIL != '' }}
+          HAS_PASSWORD: ${{ secrets.UNITY_PASSWORD != '' }}
+        run: test "$HAS_LICENSE" = true && test "$HAS_EMAIL" = true && test "$HAS_PASSWORD" = true
+      - name: Load exact MOD01 plain BDD in Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.62f1
+          projectPath: unity-audit
+          targetPlatform: Android
+          buildMethod: HkghAudit.ModOnlyAudit.Run
+          versioning: None
+          buildsPath: unity-audit-output
+      - name: Verify exact mod read result
+        if: always()
+        run: |
+          if [[ -f unity-audit-output/mod01-report.json ]]; then
+            cat unity-audit-output/mod01-report.json >> "$GITHUB_STEP_SUMMARY"
+            python - <<'PY'
+          import json
+          r=json.load(open("unity-audit-output/mod01-report.json"))
+          assert r["status"] == "PASS" and r["phase"] == "complete"
+          assert r["inputSha256"] == "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25"
+          assert r["luaSha256"] == "ce5ac46096ee4671f76e201d2820e68d35bde73cc37be6b4415cbf561f4ddd03"
+          assert r["textAssetCount"] == 243
+          PY
+          else
+            echo 'No Unity mod-read report; see preceding failed step.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - name: Delete temporary private input and test outputs
+        if: always()
+        run: sudo rm -rf -- unity-audit/AuditInput unity-audit/Temp unity-audit-output

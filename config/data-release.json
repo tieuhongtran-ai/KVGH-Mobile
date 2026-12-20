@@ -31,6 +31,8 @@
     "resource_count": 99,
     "verified_run": 50597958558,
     "scope": "official non-script resource additions and replacements; preserve stock manifest checks",
-    "status": "same verified official delta, to be copied to V1.0 by clean-build workflow"
+    "status": "verified original B277 asset copied without change to V1.0 release",
+    "asset_id": 909816765,
+    "copy_workflow_run": 50604532321
   }
 }

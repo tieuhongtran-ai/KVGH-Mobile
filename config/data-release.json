@@ -2,10 +2,10 @@
   "schema": 1,
   "release": "data-v1.1",
   "repository": "tieuhongtran-ai/KVGH-Mobile",
-  "asset_id": 909362747,
-  "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/com.chipop.kiemvongoffline-20261220T040450Z-1-001.zip",
-  "bytes": 1656813295,
-  "sha256": "c34332216253634750d69f2905c459766e257cc0540688ff2e7427376bf976f4",
+  "asset_id": 909440719,
+  "url": "https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/com.chipop.kiemvongoffline-mod01.zip",
+  "bytes": 1660618364,
+  "sha256": "d3a72930356428219883f5d3e00b6bc28b14aabe83828b0fca29260ac76694b9",
   "archive_root": "com.chipop.kiemvongoffline/",
   "expected_mod_script": {
     "path": "files/patch/script.bdd",
@@ -18,14 +18,15 @@
     "sha256": "73e7e37d016297fffb7908ca0b1cf79cc1643c4b1fbb6702ac2353a4e897b4cc",
     "scope": "unchanged audio only; not original script fallback"
   },
-  "status": "archive_verified; launcher transport source updated; actual script runtime not integrated",
+  "status": "corrected archive verified; launcher transport source updated; actual script runtime not integrated",
   "archive_verification": {
-    "run_id": 50591395198,
-    "job_id": 156105929534,
+    "run_id": 50593343745,
+    "job_id": 156111860326,
     "conclusion": "success",
     "required_resources": 524,
     "script_mod_sha256": "2c985642dd1b1c9c929c407b9933418a7bbbdfedde1727267ea21bfe63cd0e25",
-    "audio_in_base": 0
+    "audio_in_base": 0,
+    "members_preserved": 138
   },
   "visibility": "public",
   "authentication": "anonymous HTTPS; pinned SHA-256; no embedded token",

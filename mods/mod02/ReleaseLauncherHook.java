@@ -9,10 +9,24 @@ import java.util.List;
 final class ReleaseLauncherHook {
     private ReleaseLauncherHook() {}
 
+    private static synchronized void event(File importDir, String event) {
+        try {
+            File dir = importDir.getParentFile();
+            if (dir == null || (!dir.isDirectory() && !dir.mkdirs())) return;
+            File log = new File(dir, "hkgh_r4_data.log");
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(log,
+                    !event.equals("BEGIN"))) {
+                out.write((event + "\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            }
+        } catch (IOException | SecurityException ignored) {}
+    }
+
     /** Invoked by launcher worker; missing archives are downloaded, never by old transport. */
     static boolean stageAutomatically(File privateImportDir, File stageExt, File stageInt,
                                       List<ChainManifest.Entry> entries) throws IOException {
         if (entries.isEmpty()) return true;
+        event(privateImportDir, "BEGIN");
+        try {
         for (ChainManifest.Entry e : entries) {
             try {
                 new ChainReleaseImport.Resource(e.path, e.size, e.sha256);
@@ -29,12 +43,29 @@ final class ReleaseLauncherHook {
         if (privateImportDir.getUsableSpace() < needed)
             throw new IOException("Not enough free space to download DATA");
         if (!base.exists()) ReleaseZipSource.download(base);
+        ReleaseZipSource.verifyArchive(base);
+        event(privateImportDir, "BASE_OK");
         if (!audio.exists()) ReleaseZipSource.downloadSupplement(audio);
-        return stageIfImported(privateImportDir, stageExt, stageInt, entries);
+        ReleaseZipSource.verifySupplement(audio);
+        event(privateImportDir, "AUDIO_OK");
+        boolean result = stageIfImported(privateImportDir, stageExt, stageInt, entries);
+        event(privateImportDir, "STAGE_OK");
+        return result;
+        } catch (IOException failure) {
+            event(privateImportDir, "ERROR_IOException");
+            throw failure;
+        } catch (SecurityException failure) {
+            event(privateImportDir, "ERROR_SecurityException");
+            throw failure;
+        } catch (RuntimeException failure) {
+            event(privateImportDir, "ERROR_RuntimeException");
+            throw failure;
+        }
     }
 
     /** Only called after the original ChainStore commits successfully. */
     static void cleanupAfterCommit(File privateImportDir) {
+        event(privateImportDir, "COMMIT_OK");
         try {
             new File(privateImportDir, "com.chipop.kiemvongoffline-20261219T094146Z-1-001.zip").delete();
             new File(privateImportDir, "KVGH-audio-supplement.zip").delete();

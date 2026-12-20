@@ -1,6 +1,9 @@
 package com.chipop.kiemvongoffline;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -15,7 +18,17 @@ import android.widget.Button;
 /** In-app UI only, no system overlay permission. Requires an authorized offline
  * resource service. Does not alter the game, its saves, entitlements or updates. */
 public final class ResourceMenuOverlay {
-    public enum Currency { GOLD, GOLD_BOUND, COPPER, FORTUNE }
+    public enum Currency {
+        COPPER("Tiền đồng",100_000_000L,"/gm money 100000000"),
+        GOLD_BOUND("Vàng khóa",100_000_000L,"/gm bindgold 100000000"),
+        FORTUNE("Khí vận",1_000L,"/gm khivan 1000");
+        final String label, command;
+        final long amount;
+        Currency(String label,long amount,String command) {
+            this.label=label; this.amount=amount; this.command=command;
+        }
+        String caption(){return label+(this==FORTUNE?" +1.000/ngày":" +100 triệu");}
+    }
     public interface OfflineResourceService {
         boolean available();
         /** Implement using the supported local game API, not direct live save
@@ -23,14 +36,13 @@ public final class ResourceMenuOverlay {
          * never change paid privileges, LAN or online balances. */
         String grant(Currency[] currencies, long amount) throws Exception;
     }
-    private static final long AMOUNT = 100_000_000L;
     private static final String TAG = "HKGH_RESOURCE_MENU";
     private final Activity activity;
     private final OfflineResourceService service;
     private final FrameLayout root;
     private final TextView bubble, status;
     private final LinearLayout panel;
-    private final Button[] grants = new Button[5];
+    private final Button[] grants = new Button[Currency.values().length];
     private boolean busy = false;
     private ResourceMenuOverlay(Activity a, OfflineResourceService backend) {
         activity = a; service = backend;
@@ -58,12 +70,10 @@ public final class ResourceMenuOverlay {
         panel.addView(title);
         status=label("",11); panel.addView(status);
         Currency[] c=Currency.values();
-        String[] names={"Vàng","Vàng khóa","Tiền đồng","Khí vận"};
         for (int i=0;i<c.length;i++) {
             final Currency currency=c[i];
-            grants[i]=button(names[i]+"   +100 triệu",()->grant(new Currency[]{currency}));
+            grants[i]=button(currency.caption(),()->grantOrCopy(currency));
         }
-        grants[4]=button("+100 triệu tất cả",()->grant(Currency.values()));
         button("Thu gọn / Ẩn menu",()->setOpen(false));
         TextView credit=label("Mod by Lưu Vũ",11); credit.setGravity(Gravity.CENTER);panel.addView(credit);
         setOpen(false);
@@ -114,9 +124,15 @@ public final class ResourceMenuOverlay {
     }
     private boolean available(){try{return service!=null&&service.available();}catch(RuntimeException e){return false;}}
     private void refreshButtons(){
-        boolean enabled=!busy&&available();
-        for(Button b:grants) if(b!=null)b.setEnabled(enabled);
-        if(!busy)status.setText(enabled?"Chỉ dùng cho nhân vật offline":"Chưa kết nối dịch vụ tài nguyên offline");
+        boolean connected=available();
+        for(Currency c:Currency.values()){
+            Button b=grants[c.ordinal()];
+            if(b!=null){
+                b.setEnabled(!busy);
+                b.setText((connected?"":"Copy: ")+c.caption());
+            }
+        }
+        if(!busy)status.setText(connected?"Server quyết định quyền GM và hạn mức":"Sao chép lệnh GM, dán vào chat offline; cần quyền GM hợp lệ.");
     }
     private void setOpen(boolean open){
         panel.setVisibility(open?View.VISIBLE:View.GONE);
@@ -134,14 +150,24 @@ public final class ResourceMenuOverlay {
         panel.setX(Math.max(0,Math.min(root.getWidth()-panel.getWidth(),x)));
         panel.setY(Math.max(0,Math.min(root.getHeight()-panel.getHeight(),y)));
     }
-    private void grant(Currency[] currencies){
-        if(busy||!available()){refreshButtons();return;}
+    private void grantOrCopy(Currency currency){
+        if(busy)return;
+        if(!available()){
+            // User submits the normal game chat command manually. No direct server
+            // request, no balance edit, and no claim that resources were granted.
+            ClipboardManager clipboard=(ClipboardManager)activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            if(clipboard==null){status.setText("Không thể sao chép lệnh");return;}
+            clipboard.setPrimaryClip(ClipData.newPlainText("Lệnh GM",currency.command));
+            setOpen(false);
+            android.widget.Toast.makeText(activity,"Đã sao chép lệnh. Dán vào chat offline.",android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
         busy=true;refreshButtons();status.setText("Đang xử lý…");
         new Thread(()->{
             String result;
             try{
                 if(!available())throw new IllegalStateException("Offline service unavailable");
-                result=service.grant(currencies.clone(),AMOUNT);
+                result=service.grant(new Currency[]{currency},currency.amount);
                 if(result==null||result.isEmpty())result="Dịch vụ chưa xác nhận kết quả";
             }catch(Exception e){result="Không thể cộng tài nguyên";}
             final String message=result;

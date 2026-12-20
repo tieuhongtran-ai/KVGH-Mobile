@@ -1,0 +1,35 @@
+{
+  "status": "SIGNED_R5_TEST_APK",
+  "apk": {
+    "filename": "Hiep-Khach-Giang-Ho-R5-TEST.apk",
+    "bytes": 133727676,
+    "sha256": "9d344bc738351317c17a3a52a3a74c6ebd922ea73c4854013719493b4a7612af",
+    "signature": {
+      "v2": true,
+      "v3": true,
+      "certificate_sha256": "5d78d7f7c33ca2d033c59207b665988bd4bb1841e12e355927df642710bb829e",
+      "ephemeral_test_signer": true
+    },
+    "crc": "PASS",
+    "stored_aligned": 104,
+    "native_16k_aligned": 70
+  },
+  "dex": {
+    "run": 50596518946,
+    "job": 156121704742,
+    "artifact": 17354275870,
+    "sha256": "5657917f737361e5b905fed11a482102b0ee99e9aabac45f37739a65108cbc14"
+  },
+  "python": {
+    "sha256": "a8c62ffe41d4db84312efc90f466b75e2462a1999a755e6a2277afffbe008c83",
+    "scope": "R4 offline new-character starter economy and diagnostic log; stock offer UI and server offer behavior restored; AST syntax and archive CRC verified"
+  },
+  "mod01": "deferred by user; both original scripts and native libraries preserved exactly",
+  "data": "verified V1.1 release and audio supplement; stock resource manifest unchanged",
+  "device_test": "NOT_RUN",
+  "limitations": [
+    "Different test signer; cannot update previous signer in place. Back up saves before removing old app.",
+    "MOD02 and MOD03 not yet verified on actual Android",
+    "APK packaged locally; not uploaded to public release"
+  ]
+}

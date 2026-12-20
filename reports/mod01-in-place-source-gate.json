@@ -1,0 +1,30 @@
+{
+  "status": "SOURCE_PATCH_PASS_RUNTIME_EXPORT_BLOCKED",
+  "source_sha256": "ba064bac206aa7a58bc3d2cdfd7f25ce21ef8226cff13d3f5415816c0980585b",
+  "local_patched_source_sha256": "ce5ac46096ee4671f76e201d2820e68d35bde73cc37be6b4415cbf561f4ddd03",
+  "source_patch_commit": "227b36314a198e16bfb7da9bbf534d82c2a150a7",
+  "scope": "Original Unity offer root; poem is default view, original contents retained for explicit purchase route; no external overlay",
+  "tests": {
+    "lua_5_4_syntax": "PASS",
+    "mock_scenarios": [
+      "Default original panel",
+      "Repeated refresh",
+      "Close",
+      "Explicit purchase route",
+      "Return to poem"
+    ],
+    "unity_device": "NOT_RUN"
+  },
+  "runtime_audit": {
+    "plaintext_source_present": true,
+    "locked_runtime_resource": "script_locked.kvgh",
+    "reload_module": "Recovered metadata references debug asset directory; supported mod export/import for release APK not established"
+  },
+  "release_gate": {
+    "apk_build": false,
+    "reason": "No supported authorized route for exporting patched Lua into protected runtime; do not build another incomplete APK",
+    "mod03": "R4 runtime unverified",
+    "mod02": "host tests passed",
+    "mod04": "device passed"
+  }
+}

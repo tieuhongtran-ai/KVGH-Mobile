@@ -1,0 +1,63 @@
+name: Fix MOD01 member name in existing DATA release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fix-mod01-release-name.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fix-mod01-release-name
+  cancel-in-progress: false
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download exact existing release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mod01-rename"
+          gh api "repos/$GITHUB_REPOSITORY/releases/assets/909413765" --jq '.digest' | grep -Fx 'sha256:517e84e36f0669ad730c1f791638eb628ae9d1e828bd20c506fc7c2eacab56a2'
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 1660618416 --output "$RUNNER_TEMP/mod01-rename/com.chipop.kiemvongoffline-mod01.zip" 'https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.1/com.chipop.kiemvongoffline.zip'
+      - name: Rename only the verified MOD01 ZIP member
+        run: |
+          set -euo pipefail
+          command -v zipnote
+          python tools/rename_mod01_zip_entry.py "$RUNNER_TEMP/mod01-rename/com.chipop.kiemvongoffline-mod01.zip" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify corrected archive and unchanged audio coverage
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 37215795 --output "$RUNNER_TEMP/mod01-rename/audio.zip" 'https://github.com/tieuhongtran-ai/KVGH-Mobile/releases/download/data-v1.0/KVGH-audio-supplement.zip'
+          python tools/audit_mod_release_v11.py "$RUNNER_TEMP/mod01-rename/com.chipop.kiemvongoffline-mod01.zip" "$RUNNER_TEMP/mod01-rename/audio.zip" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Replace release asset only after verified upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/mod01-rename/com.chipop.kiemvongoffline-mod01.zip"
+          gh release upload data-v1.1 "$archive" --repo "$GITHUB_REPOSITORY"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-v1.1" > "$RUNNER_TEMP/mod01-rename/release.json"
+          python - <<'PY'
+          import os, json
+          from pathlib import Path
+          cfg=json.loads(Path("config/data-release-v1.1.json").read_text())
+          release=json.loads((Path(os.environ["RUNNER_TEMP"])/"mod01-rename/release.json").read_text())
+          a=[a for a in release["assets"] if a["name"]=="com.chipop.kiemvongoffline-mod01.zip"]
+          assert len(a)==1 and a[0]["state"]=="uploaded"
+          assert a[0]["size"]==cfg["bytes"] and a[0]["digest"]=="sha256:"+cfg["sha256"]
+          old=[a for a in release["assets"] if a["id"]==909413765]
+          assert len(old)==1 and old[0]["digest"]=="sha256:517e84e36f0669ad730c1f791638eb628ae9d1e828bd20c506fc7c2eacab56a2"
+          print("VERIFIED_NEW_RELEASE "+json.dumps({k:a[0][k] for k in ("id","name","size","digest","browser_download_url")}))
+          PY
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/909413765" --silent
+          echo 'Verified renamed replacement uploaded; previous misnamed asset retired. No APK or artifact.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean temporary archives
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/mod01-rename"
